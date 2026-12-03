@@ -15,7 +15,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
     if (propSections && Object.keys(propSections).length > 0) {
       setSections(propSections);
     } else {
-      getSections().then((s) => s && setSections(s)).catch(() => {});
+      getSections().then((s) => s && setSections(s)).catch(() => { });
     }
   }, [propSections]);
 
@@ -26,7 +26,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
           setForensicsServices(s.filter((svc) => svc.status === 'active' || svc.active));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     getCyberServices()
       .then((data) => {
@@ -41,7 +41,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
           setCyberServices(list);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const siteName = settings.site_name || 'Cyber Kovai';
@@ -94,6 +94,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
               <a href="#ci-services">Services</a>
               {showTestimonials && <a href="#ci-testimonials">Testimonials</a>}
               <Link to={contactUrl}>Contact Us</Link>
+              <Link to={`/cyber-investigation-hub?section=${activeTrack}`}>Cyber &amp; Investigation Hub</Link>
             </div>
 
             {/* Forensics Services Column */}
@@ -149,6 +150,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
               <Link to="/cyber-intelligence?section=forensics">Digital Forensics</Link>
               <a href="#services">Services</a>
               <Link to={contactUrl}>Contact &amp; Consultation</Link>
+              <Link to={`/cyber-investigation-hub?section=${activeTrack}`}>Cyber &amp; Investigation Hub</Link>
             </div>
 
             {/* App & Network Sec Column */}

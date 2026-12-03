@@ -14,6 +14,7 @@ import TeamPage from './pages/TeamPage';
 import ContactPage from './pages/ContactPage';
 import LegalPage from './pages/LegalPage';
 import SeoLandingPage from './pages/SeoLandingPage';
+import CyberInvestigationDirectoryPage from './pages/CyberInvestigationDirectoryPage';
 
 // Admin Pages
 import AdminLogin from './admin/AdminLogin';
@@ -98,6 +99,10 @@ export default function App() {
       {/* Contact Us */}
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/contact.php" element={<ContactPage />} />
+
+      {/* Cyber & Investigation Hub (Directory of SEO Pages) */}
+      <Route path="/cyber-investigation-hub" element={<CyberInvestigationDirectoryPage />} />
+      <Route path="/cyber-investigation-hub.php" element={<CyberInvestigationDirectoryPage />} />
 
       {/* Admin-Created Dynamic SEO Pages */}
       <Route path="/:slug" element={<SeoLandingPage />} />
