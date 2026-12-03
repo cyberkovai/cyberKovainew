@@ -40,7 +40,8 @@ export const DEFAULT_SECTION_ORDER = [
   'faqs',
 ];
 
-export const createEmptySeoContent = (pageName = 'New SEO Page') => ({
+export const createEmptySeoContent = (pageName = 'New SEO Page', track = 'cyber') => ({
+  track: track === 'forensics' ? 'forensics' : 'cyber',
   section_order: [...DEFAULT_SECTION_ORDER],
   hero: {
     badge: 'CYBER KOVAI',
@@ -76,9 +77,10 @@ export const createEmptySeoContent = (pageName = 'New SEO Page') => ({
   },
 });
 
-export const buildNewSeoPageRecord = ({ page_key, page_name, url_slug } = {}) => {
+export const buildNewSeoPageRecord = ({ page_key, page_name, url_slug, track } = {}) => {
   const cleanName = (page_name || 'Untitled SEO Page').trim();
   const cleanSlug = slugifySeoKey(url_slug || page_key || cleanName) || `page-${Date.now()}`;
+  const resolvedTrack = track === 'forensics' ? 'forensics' : 'cyber';
   const now = new Date().toISOString();
 
   const seo = {
@@ -94,7 +96,7 @@ export const buildNewSeoPageRecord = ({ page_key, page_name, url_slug } = {}) =>
     og_image_meta: null,
   };
 
-  const content = createEmptySeoContent(cleanName);
+  const content = createEmptySeoContent(cleanName, resolvedTrack);
 
   return {
     page_key: cleanSlug,

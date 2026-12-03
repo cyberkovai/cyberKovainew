@@ -63,6 +63,7 @@ const emptyCta = (idx) => ({
 });
 
 const emptyContent = () => ({
+  track: 'cyber',
   section_order: [...DEFAULT_SECTION_ORDER],
   hero: {
     badge: 'CYBER KOVAI',
@@ -359,6 +360,7 @@ export default function AdminSeoManagement() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [newPageName, setNewPageName] = useState('');
   const [newPageSlug, setNewPageSlug] = useState('');
+  const [newPageTrack, setNewPageTrack] = useState('cyber');
   const [creating, setCreating] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState(null);
   const [pagesTableOpen, setPagesTableOpen] = useState(true);
@@ -386,6 +388,7 @@ export default function AdminSeoManagement() {
     const base = emptyContent();
     const ctas = [0, 1, 2].map((i) => ({ ...emptyCta(i + 1), ...(raw.ctas?.[i] || {}) }));
     setContent({
+      track: raw.track === 'forensics' ? 'forensics' : 'cyber',
       section_order: Array.isArray(raw.section_order) && raw.section_order.length > 0
         ? raw.section_order
         : [...DEFAULT_SECTION_ORDER],
@@ -454,11 +457,13 @@ export default function AdminSeoManagement() {
       const res = await adminCreateSeoPage({
         page_name: newPageName.trim(),
         url_slug: newPageSlug.trim() || undefined,
+        track: newPageTrack,
       });
       if (res?.success && res?.data) {
         setCreateModalOpen(false);
         setNewPageName('');
         setNewPageSlug('');
+        setNewPageTrack('cyber');
         await loadPages(res.data.page_key);
         showFlash('success', `SEO page "${res.data.page_name}" created.`);
       }
@@ -934,6 +939,32 @@ export default function AdminSeoManagement() {
                       value={seoForm.url_slug || selectedKey}
                       onChange={(e) => updateSeo('url_slug', e.target.value)}
                     />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Navbar &amp; Service Track</label>
+                  <div className="seo-segmented">
+                    <button
+                      type="button"
+                      className={content.track !== 'forensics' ? 'active' : ''}
+                      onClick={() => {
+                        setContent((prev) => ({ ...prev, track: 'cyber' }));
+                        setHasLocalUnsaved(true);
+                      }}
+                    >
+                      🛡️ Cyber Security (Cyber Home &amp; Services)
+                    </button>
+                    <button
+                      type="button"
+                      className={content.track === 'forensics' ? 'active' : ''}
+                      onClick={() => {
+                        setContent((prev) => ({ ...prev, track: 'forensics' }));
+                        setHasLocalUnsaved(true);
+                      }}
+                    >
+                      🔍 Investigation / Forensics (Investigation Home &amp; Services)
+                    </button>
                   </div>
                 </div>
 
@@ -1778,6 +1809,17 @@ export default function AdminSeoManagement() {
                 onChange={(e) => setNewPageSlug(e.target.value)}
                 placeholder="e.g., ransomware-incident-response"
               />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Navbar &amp; Service Track</label>
+              <select
+                className="form-control"
+                value={newPageTrack}
+                onChange={(e) => setNewPageTrack(e.target.value)}
+              >
+                <option value="cyber">🛡️ Cyber Security</option>
+                <option value="forensics">🔍 Digital Forensics / Investigation</option>
+              </select>
             </div>
             <div className="seo-confirm-actions">
               <button type="button" className="btn btn-secondary" onClick={() => setCreateModalOpen(false)}>

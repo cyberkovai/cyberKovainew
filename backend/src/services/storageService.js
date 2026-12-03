@@ -2767,6 +2767,7 @@ export const storageService = {
     }));
 
     return {
+      track: rawContent.track === 'forensics' ? 'forensics' : 'cyber',
       section_order: Array.isArray(rawContent.section_order) && rawContent.section_order.length > 0
         ? rawContent.section_order
         : base.section_order,

@@ -53,8 +53,9 @@ const DEFAULT_CYBER_MENU = {
   },
 };
 
-export default function Header({ settings = {} }) {
-  const { activeTrack } = useTrack();
+export default function Header({ settings = {}, forceTrack = null }) {
+  const { activeTrack: contextTrack } = useTrack();
+  const activeTrack = forceTrack || contextTrack;
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);

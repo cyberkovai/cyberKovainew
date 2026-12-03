@@ -492,11 +492,11 @@ export const adminController = {
 
   async createSeoPage(req, res) {
     try {
-      const { page_name, url_slug } = req.body || {};
+      const { page_name, url_slug, track } = req.body || {};
       if (!page_name || !String(page_name).trim()) {
         return res.status(400).json({ success: false, message: 'Page name is required.' });
       }
-      const created = await storageService.createSeoPage({ page_name, url_slug });
+      const created = await storageService.createSeoPage({ page_name, url_slug, track });
       await storageService.addAuditLog(req.user.username, 'seo_page_created', { pageKey: created.page_key }, req.ip, req.headers['user-agent']);
       return res.status(201).json({ success: true, message: 'SEO page created.', data: created });
     } catch (err) {

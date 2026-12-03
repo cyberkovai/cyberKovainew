@@ -80,6 +80,7 @@ INSERT INTO "seo_pages" (
         "og_image": "assets/images/08_cyber_investigation.png"
     }'::jsonb,
     '{
+        "track": "forensics",
         "hero": {
             "badge": "24/7 EMERGENCY RESPONSE",
             "heading": "Rapid Ransomware Incident Response & Recovery",
@@ -154,6 +155,7 @@ INSERT INTO "seo_pages" (
         }
     }'::jsonb,
     '{
+        "track": "forensics",
         "hero": {
             "badge": "24/7 EMERGENCY RESPONSE",
             "heading": "Rapid Ransomware Incident Response & Recovery",
@@ -258,6 +260,7 @@ INSERT INTO "seo_pages" (
         "og_image": "assets/images/02_hero_shield.png"
     }'::jsonb,
     '{
+        "track": "cyber",
         "hero": {
             "badge": "OFFENSIVE SECURITY • COIMBATORE",
             "heading": "Certified VAPT Services in Coimbatore",
@@ -330,6 +333,7 @@ INSERT INTO "seo_pages" (
         }
     }'::jsonb,
     '{
+        "track": "cyber",
         "hero": {
             "badge": "OFFENSIVE SECURITY • COIMBATORE",
             "heading": "Certified VAPT Services in Coimbatore",

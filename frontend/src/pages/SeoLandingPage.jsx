@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import LiveChatWidget from '../components/LiveChatWidget';
 import { getSettings, getPublicSeoPage, adminGetSeoPagePreview } from '../api/client';
 import { getAssetUrl } from '../utils/assets';
+import { useTrack } from '../context/TrackContext';
 
 const DEFAULT_ORDER = ['hero', 'cta_1', 'cta_2', 'cta_3', 'certifications', 'testimonials', 'faqs'];
 
@@ -26,6 +27,7 @@ export default function SeoLandingPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const { activeTrack, switchTrack } = useTrack();
 
   useEffect(() => {
     getSettings().then(setSettings).catch(() => {});
@@ -51,6 +53,10 @@ export default function SeoLandingPage() {
           return;
         }
         setPageData(data);
+
+        const resolvedTrack = data.content?.track
+          || (slug.includes('forensic') || slug.includes('investigation') || slug.includes('ransomware') ? 'forensics' : 'cyber');
+        switchTrack(resolvedTrack);
 
         const seo = data.seo || {};
         if (seo.seo_title) document.title = seo.seo_title;
@@ -90,6 +96,8 @@ export default function SeoLandingPage() {
   }, [slug]);
 
   const content = pageData?.content || {};
+  const pageTrack = content.track
+    || (slug && (slug.includes('forensic') || slug.includes('investigation') || slug.includes('ransomware')) ? 'forensics' : (pageData ? 'cyber' : activeTrack));
   const hero = content.hero || {};
   const ctas = Array.isArray(content.ctas) ? content.ctas : [];
   const certifications = content.certifications || {};
@@ -475,7 +483,7 @@ export default function SeoLandingPage() {
 
   return (
     <>
-      <Header settings={settings} />
+      <Header settings={settings} forceTrack={pageTrack} />
 
       <main className="df-page" style={{ minHeight: '70vh', paddingTop: '6.5rem', paddingBottom: '4rem' }}>
         {loading ? (
