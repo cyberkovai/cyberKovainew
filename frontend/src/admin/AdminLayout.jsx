@@ -276,6 +276,10 @@ export default function AdminLayout({ children, pageTitle = 'Dashboard', current
             </Link>
 
             <div className="nav-section-title">Configuration</div>
+            <Link to="/admin/seo" className={`sidebar-link ${currentPath === '/admin/seo' || currentPath === '/admin/seo.php' ? 'active' : ''}`}>
+              <span className="link-icon">🚀</span>
+              <span>SEO Management</span>
+            </Link>
             <Link to="/admin/section-visibility" className={`sidebar-link ${currentPath === '/admin/section-visibility' ? 'active' : ''}`}>
               <span className="link-icon">👁️</span>
               <span>Section Visibility</span>

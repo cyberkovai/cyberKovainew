@@ -2,6 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { supabase, isSupabaseConfigured } from '../config/supabase.js';
+import {
+  buildNewSeoPageRecord,
+  createEmptySeoContent,
+  createDefaultCta,
+  slugifySeoKey,
+} from './seoDefaults.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2742,6 +2748,400 @@ export const storageService = {
     } catch (e) { }
 
     return `data/uploads/${filename}`;
+  },
+
+  // ==========================================
+  // SEO MANAGEMENT (Admin-Created SEO Pages)
+  // Primary Table: Supabase "seo_pages" + "seo_media"
+  // Fallback: data/seo_pages.json + data/seo_media.json
+  // ==========================================
+  _normalizeSeoContent(rawContent, pageName = '') {
+    const base = createEmptySeoContent(pageName);
+    if (!rawContent || typeof rawContent !== 'object' || Array.isArray(rawContent)) {
+      return base;
+    }
+    const rawCtas = Array.isArray(rawContent.ctas) ? rawContent.ctas : [];
+    const ctas = [0, 1, 2].map((idx) => ({
+      ...createDefaultCta(idx + 1),
+      ...(rawCtas[idx] || {}),
+    }));
+
+    return {
+      section_order: Array.isArray(rawContent.section_order) && rawContent.section_order.length > 0
+        ? rawContent.section_order
+        : base.section_order,
+      hero: { ...base.hero, ...(rawContent.hero || {}) },
+      ctas,
+      certifications: {
+        ...base.certifications,
+        ...(rawContent.certifications || {}),
+        items: Array.isArray(rawContent.certifications?.items) ? rawContent.certifications.items : [],
+      },
+      testimonials: {
+        ...base.testimonials,
+        ...(rawContent.testimonials || {}),
+        items: Array.isArray(rawContent.testimonials?.items) ? rawContent.testimonials.items : [],
+      },
+      faqs: {
+        ...base.faqs,
+        ...(rawContent.faqs || {}),
+        items: Array.isArray(rawContent.faqs?.items) ? rawContent.faqs.items : [],
+      },
+    };
+  },
+
+  async _loadAllSeoRecords() {
+    const map = {};
+    const localData = readJson('seo_pages.json', {});
+    if (localData && typeof localData === 'object') {
+      for (const [key, rec] of Object.entries(localData)) {
+        if (rec && typeof rec === 'object') {
+          map[key] = {
+            ...rec,
+            page_key: rec.page_key || key,
+            draft_blocks: this._normalizeSeoContent(rec.draft_blocks || rec.draft_content, rec.page_name),
+            published_blocks: this._normalizeSeoContent(rec.published_blocks || rec.published_content, rec.page_name),
+          };
+        }
+      }
+    }
+
+    if (isSupabaseConfigured) {
+      try {
+        const { data, error } = await supabase.from('seo_pages').select('*').order('created_at', { ascending: false });
+        if (!error && Array.isArray(data)) {
+          for (const row of data) {
+            const base = map[row.page_key] || {};
+            map[row.page_key] = {
+              ...base,
+              page_key: row.page_key,
+              page_name: row.page_name || base.page_name || row.page_key,
+              route_path: row.route_path || base.route_path || `/${row.page_key}`,
+              draft_seo: row.draft_seo || base.draft_seo || {},
+              published_seo: row.published_seo || base.published_seo || {},
+              draft_blocks: this._normalizeSeoContent(row.draft_blocks || base.draft_blocks, row.page_name),
+              published_blocks: this._normalizeSeoContent(row.published_blocks || base.published_blocks, row.page_name),
+              status: row.status || 'draft',
+              has_unpublished_changes: Boolean(row.has_unpublished_changes),
+              published_at: row.published_at || base.published_at || null,
+              created_at: row.created_at || base.created_at || null,
+              updated_at: row.updated_at || base.updated_at || null,
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Supabase seo_pages fallback:', e.message);
+      }
+    }
+
+    return map;
+  },
+
+  async _persistSeoRecord(pageKey, record) {
+    const all = readJson('seo_pages.json', {});
+    all[pageKey] = record;
+    writeJson('seo_pages.json', all);
+
+    if (isSupabaseConfigured) {
+      try {
+        const dbRow = {
+          page_key: record.page_key,
+          page_name: record.page_name,
+          route_path: record.route_path,
+          draft_seo: record.draft_seo || {},
+          published_seo: record.published_seo || {},
+          draft_blocks: record.draft_blocks || {},
+          published_blocks: record.published_blocks || {},
+          status: record.status || 'draft',
+          has_unpublished_changes: Boolean(record.has_unpublished_changes),
+          published_at: record.published_at || null,
+          updated_at: record.updated_at || new Date().toISOString(),
+        };
+        const { error } = await supabase.from('seo_pages').upsert([dbRow], { onConflict: 'page_key' });
+        if (error) {
+          console.error('[Supabase Error] persistSeoRecord:', error.message);
+        }
+      } catch (e) {
+        console.warn('Supabase persistSeoRecord fallback:', e.message);
+      }
+    }
+  },
+
+  async getSeoPages(includeDrafts = false) {
+    const map = await this._loadAllSeoRecords();
+    const list = Object.values(map);
+    if (includeDrafts) {
+      return list;
+    }
+    return list
+      .filter((rec) => rec.status === 'published')
+      .map((rec) => ({
+        page_key: rec.page_key,
+        page_name: rec.page_name,
+        route_path: rec.route_path,
+        seo: rec.published_seo || {},
+        content: rec.published_blocks || {},
+        published_at: rec.published_at,
+      }));
+  },
+
+  async getSeoPage(pageKey, mode = 'published') {
+    const map = await this._loadAllSeoRecords();
+    const cleanKey = slugifySeoKey(pageKey) || pageKey;
+    const rec = map[pageKey] || map[cleanKey];
+    if (!rec) return null;
+
+    if (mode === 'admin') {
+      return rec;
+    }
+
+    if (mode === 'draft') {
+      return {
+        page_key: rec.page_key,
+        page_name: rec.page_name,
+        route_path: rec.route_path,
+        seo: rec.draft_seo || rec.published_seo || {},
+        content: rec.draft_blocks || rec.published_blocks || {},
+        is_preview: true,
+      };
+    }
+
+    if (rec.status !== 'published') return null;
+
+    return {
+      page_key: rec.page_key,
+      page_name: rec.page_name,
+      route_path: rec.route_path,
+      seo: rec.published_seo || {},
+      content: rec.published_blocks || {},
+      published_at: rec.published_at,
+    };
+  },
+
+  async createSeoPage(payload = {}) {
+    const map = await this._loadAllSeoRecords();
+    const record = buildNewSeoPageRecord(payload);
+    if (map[record.page_key]) {
+      const suffix = Date.now().toString().slice(-4);
+      record.page_key = `${record.page_key}-${suffix}`;
+      record.route_path = `/${record.page_key}`;
+      record.draft_seo.url_slug = record.page_key;
+      record.draft_seo.canonical_url = `https://cyberkovai.com/${record.page_key}`;
+      record.published_seo = JSON.parse(JSON.stringify(record.draft_seo));
+    }
+    await this._persistSeoRecord(record.page_key, record);
+    return record;
+  },
+
+  async saveSeoPageDraft(pageKey, payload = {}) {
+    const map = await this._loadAllSeoRecords();
+    const existing = map[pageKey];
+    if (!existing) {
+      return null;
+    }
+
+    const now = new Date().toISOString();
+    const nextSeo = payload.draft_seo || payload.seo || existing.draft_seo || {};
+    const nextContent = this._normalizeSeoContent(
+      payload.draft_blocks || payload.draft_content || payload.content || existing.draft_blocks,
+      payload.page_name || existing.page_name
+    );
+
+    const updated = {
+      ...existing,
+      page_name: payload.page_name || existing.page_name,
+      route_path: payload.route_path || existing.route_path || `/${pageKey}`,
+      draft_seo: nextSeo,
+      draft_blocks: nextContent,
+      has_unpublished_changes: true,
+      updated_at: now,
+    };
+
+    await this._persistSeoRecord(pageKey, updated);
+    return updated;
+  },
+
+  async publishSeoPage(pageKey, payload = null) {
+    const record = payload
+      ? await this.saveSeoPageDraft(pageKey, payload)
+      : await this.getSeoPage(pageKey, 'admin');
+    if (!record) return null;
+
+    const now = new Date().toISOString();
+    const published = {
+      ...record,
+      published_seo: JSON.parse(JSON.stringify(record.draft_seo || {})),
+      published_blocks: JSON.parse(JSON.stringify(record.draft_blocks || {})),
+      status: 'published',
+      has_unpublished_changes: false,
+      published_at: now,
+      updated_at: now,
+    };
+
+    await this._persistSeoRecord(pageKey, published);
+    return published;
+  },
+
+  async discardSeoPageDraft(pageKey) {
+    const existing = await this.getSeoPage(pageKey, 'admin');
+    if (!existing) return null;
+
+    const now = new Date().toISOString();
+    const reverted = {
+      ...existing,
+      draft_seo: JSON.parse(JSON.stringify(existing.published_seo || {})),
+      draft_blocks: JSON.parse(JSON.stringify(existing.published_blocks || {})),
+      has_unpublished_changes: false,
+      updated_at: now,
+    };
+
+    await this._persistSeoRecord(pageKey, reverted);
+    return reverted;
+  },
+
+  async deleteSeoPage(pageKey) {
+    const all = readJson('seo_pages.json', {});
+    const existed = Boolean(all[pageKey]);
+    if (all[pageKey]) {
+      delete all[pageKey];
+      writeJson('seo_pages.json', all);
+    }
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('seo_pages').delete().eq('page_key', pageKey);
+      } catch (e) {
+        console.warn('Supabase deleteSeoPage fallback:', e.message);
+      }
+    }
+    return existed;
+  },
+
+  async recordSeoMedia(meta) {
+    const list = readJson('seo_media.json', []);
+    const item = {
+      id: Date.now(),
+      page_key: meta.page_key || null,
+      url: meta.url,
+      filename: meta.filename || '',
+      original_name: meta.original_name || '',
+      mime_type: meta.mime_type || '',
+      size_bytes: Number(meta.size_bytes || 0),
+      alt_text: meta.alt_text || '',
+      created_at: new Date().toISOString(),
+    };
+    list.unshift(item);
+    writeJson('seo_media.json', list.slice(0, 200));
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('seo_media').insert([{
+          page_key: item.page_key,
+          url: item.url,
+          filename: item.filename,
+          original_name: item.original_name,
+          mime_type: item.mime_type,
+          size_bytes: item.size_bytes,
+          alt_text: item.alt_text,
+          created_at: item.created_at,
+        }]);
+      } catch (e) {
+        console.warn('Supabase seo_media fallback:', e.message);
+      }
+    }
+    return item;
+  },
+
+  async getSeoMediaList() {
+    const byUrl = new Map();
+    const addItem = (entry) => {
+      if (!entry || !entry.url) return;
+      if (!byUrl.has(entry.url)) {
+        byUrl.set(entry.url, {
+          id: entry.id || entry.url,
+          url: entry.url,
+          filename: entry.filename || entry.url.split('/').pop(),
+          originalName: entry.original_name || entry.originalName || entry.filename || entry.url.split('/').pop(),
+          mimeType: entry.mime_type || entry.mimeType || '',
+          sizeBytes: Number(entry.size_bytes || entry.sizeBytes || 0),
+          created_at: entry.created_at || null,
+        });
+      }
+    };
+
+    if (isSupabaseConfigured) {
+      // 1. Fetch files directly from Supabase Storage bucket ('uploads')
+      try {
+        const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'uploads';
+        const { data: storageFiles, error: listErr } = await supabase.storage
+          .from(bucket)
+          .list('', { limit: 200, sortBy: { column: 'created_at', order: 'desc' } });
+
+        if (!listErr && Array.isArray(storageFiles)) {
+          for (const f of storageFiles) {
+            if (!f || !f.name || f.id === null) continue;
+            const ext = path.extname(f.name).toLowerCase();
+            if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) continue;
+            const { data: pub } = supabase.storage.from(bucket).getPublicUrl(f.name);
+            if (pub?.publicUrl) {
+              addItem({
+                id: f.id || pub.publicUrl,
+                url: pub.publicUrl,
+                filename: f.name,
+                original_name: f.name,
+                mime_type: f.metadata?.mimetype || (ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg'),
+                size_bytes: Number(f.metadata?.size || 0),
+                created_at: f.created_at || f.updated_at || null,
+              });
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Supabase storage list fallback:', e.message);
+      }
+
+      // 2. Also merge metadata from seo_media table
+      try {
+        const { data, error } = await supabase
+          .from('seo_media')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(200);
+        if (!error && Array.isArray(data)) {
+          data.forEach(addItem);
+        }
+      } catch (e) {
+        console.warn('Supabase getSeoMediaList fallback:', e.message);
+      }
+    }
+
+    const localMedia = readJson('seo_media.json', []);
+    if (Array.isArray(localMedia)) {
+      localMedia.forEach(addItem);
+    }
+
+    // Also include local data/uploads images so any previously uploaded files are reusable
+    try {
+      if (fs.existsSync(UPLOADS_DIR)) {
+        const files = fs.readdirSync(UPLOADS_DIR);
+        for (const f of files) {
+          const ext = path.extname(f).toLowerCase();
+          if (['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
+            const stat = fs.statSync(path.join(UPLOADS_DIR, f));
+            addItem({
+              url: `data/uploads/${f}`,
+              filename: f,
+              original_name: f,
+              mime_type: ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg',
+              size_bytes: stat.size,
+              created_at: stat.mtime.toISOString(),
+            });
+          }
+        }
+      }
+    } catch (e) { }
+
+    return Array.from(byUrl.values());
   },
 };
 

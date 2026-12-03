@@ -194,5 +194,26 @@ export const publicController = {
       return res.status(500).json({ success: false, message: 'Internal server error processing contact.' });
     }
   },
+
+  async getSeoPages(req, res) {
+    try {
+      const pages = await storageService.getSeoPages(false);
+      return res.json({ success: true, data: pages });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async getSeoPage(req, res) {
+    try {
+      const page = await storageService.getSeoPage(req.params.pageKey, 'published');
+      if (!page) {
+        return res.status(404).json({ success: false, message: 'SEO page configuration not found.' });
+      }
+      return res.json({ success: true, data: page });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
 };
 

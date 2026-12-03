@@ -6,6 +6,7 @@ import ContactForm from '../components/ContactForm';
 import { getSettings, getSections, getCyberServices, getInvestigationServices } from '../api/client';
 import { useTrack } from '../context/TrackContext';
 import { isSectionVisible } from '../utils/sections';
+import DynamicPageBlocks from '../components/DynamicPageBlocks';
 
 export default function ContactPage() {
   const [settings, setSettings] = useState({});
@@ -13,6 +14,7 @@ export default function ContactPage() {
   const [cyberServices, setCyberServices] = useState([]);
   const [invServices, setInvServices] = useState([]);
   const { activeTrack } = useTrack();
+  const seoBlocks = null;
 
   useEffect(() => {
     getSettings().then(setSettings).catch(() => {});
@@ -26,22 +28,22 @@ export default function ContactPage() {
       <Header settings={settings} />
 
       <main className="contact-page">
-        {/* ================= HERO HEADER ================= */}
-        {isSectionVisible(sections, 'contact_hero') && (
-          <section className="contact-page-hero">
-            <div className="container">
-              <h1 className="contact-hero-title">
-                Get in Touch for a <span className="contact-title-gradient">Confidential Consultation</span>
-              </h1>
-              <p className="contact-hero-subtitle">
-                Speak directly with our senior cybersecurity specialists and certified digital forensic investigators. 100% strict client confidentiality guaranteed under non-disclosure protocols.
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* ================= CONTACT CARD & FORM ================= */}
-        {isSectionVisible(sections, 'contact_form_section') && (
+        <DynamicPageBlocks
+          blocks={seoBlocks}
+          builtinSections={{
+            contact_hero: isSectionVisible(sections, 'contact_hero') && (
+              <section className="contact-page-hero">
+                <div className="container">
+                  <h1 className="contact-hero-title">
+                    Get in Touch for a <span className="contact-title-gradient">Confidential Consultation</span>
+                  </h1>
+                  <p className="contact-hero-subtitle">
+                    Speak directly with our senior cybersecurity specialists and certified digital forensic investigators. 100% strict client confidentiality guaranteed under non-disclosure protocols.
+                  </p>
+                </div>
+              </section>
+            ),
+            contact_form_section: isSectionVisible(sections, 'contact_form_section') && (
           <section className="contact-page-body">
             <div className="container">
               <div className="contact-card-box">
@@ -73,7 +75,9 @@ export default function ContactPage() {
               </div>
             </div>
           </section>
-        )}
+            ),
+          }}
+        />
       </main>
 
       <Footer settings={settings} sections={sections} />

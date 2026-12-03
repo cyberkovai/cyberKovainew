@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import * as api from '../src/api/client.js';
 import { getAssetUrl } from '../src/utils/assets.js';
 import { isSectionVisible } from '../src/utils/sections.js';
+import { evaluateSeoScore, formatBytes } from '../src/utils/seoScore.js';
 
 describe('Frontend API Client & Helper Logic Test Suite', () => {
   it('should export all required public and admin API methods', () => {
@@ -202,5 +203,27 @@ describe('Frontend API Client & Helper Logic Test Suite', () => {
     assert.strictEqual(resolveKey('prop-key', 'env-key', ''), 'prop-key');
     assert.strictEqual(resolveKey('', 'vite-env-key', ''), 'vite-env-key');
     assert.strictEqual(resolveKey('', '', 'plain-env-key'), 'plain-env-key');
+  });
+
+  it('should evaluate SEO score and format file sizes accurately', () => {
+    const empty = evaluateSeoScore({}, []);
+    assert.strictEqual(empty.score, 0);
+
+    const optimal = evaluateSeoScore(
+      {
+        seo_title: 'Cyber Security & VAPT Services | Cyber Kovai',
+        meta_description:
+          'Enterprise offensive cyber security, VAPT, cloud security posture management, and 24/7 SOC defense from Cyber Kovai in Coimbatore, India.',
+        focus_keyword: 'cyber security',
+        seo_keywords: ['cyber security', 'VAPT', 'SOC'],
+        canonical_url: 'https://cyberkovai.com/cyber-security',
+        og_title: 'Cyber Security | Cyber Kovai',
+        og_description: 'Proactive offensive cybersecurity services.',
+        og_image: 'assets/images/logo.png',
+      },
+      [{ heading: 'Proactive Cyber Security Services' }]
+    );
+    assert.strictEqual(optimal.score, 100);
+    assert.strictEqual(formatBytes(1536), '1.5 KB');
   });
 });

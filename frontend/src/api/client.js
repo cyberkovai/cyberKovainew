@@ -113,8 +113,26 @@ export const adminToggleFaq = (id) => api.patch(`/admin/faqs/${id}/toggle`).then
 export const adminGetLegal = () => api.get('/admin/legal').then(r => r.data.data);
 export const adminSaveLegal = (key, data) => api.put(`/admin/legal/${key}`, data).then(r => r.data);
 
+// Public SEO & Dynamic Page Content
+export const getPublicSeoPages = () => api.get('/seo').then(r => r.data.data);
+export const getPublicSeoPage = (pageKey) => api.get(`/seo/${pageKey}`).then(r => r.data.data);
+
 // File Upload
 export const adminUploadFile = (formData) => api.post('/admin/upload', formData, {
+  headers: { 'Content-Type': 'multipart/form-data' },
+}).then(r => r.data);
+
+// Admin SEO Management
+export const adminGetSeoPages = () => api.get('/admin/seo').then(r => r.data.data);
+export const adminCreateSeoPage = (data) => api.post('/admin/seo', data).then(r => r.data);
+export const adminGetSeoPage = (pageKey) => api.get(`/admin/seo/${pageKey}`).then(r => r.data.data);
+export const adminGetSeoPagePreview = (pageKey) => api.get(`/admin/seo/${pageKey}/preview`).then(r => r.data.data);
+export const adminSaveSeoDraft = (pageKey, data) => api.put(`/admin/seo/${pageKey}/draft`, data).then(r => r.data);
+export const adminPublishSeoPage = (pageKey, data = null) => api.post(`/admin/seo/${pageKey}/publish`, data || {}).then(r => r.data);
+export const adminDiscardSeoDraft = (pageKey) => api.post(`/admin/seo/${pageKey}/discard`).then(r => r.data);
+export const adminDeleteSeoPage = (pageKey) => api.delete(`/admin/seo/${pageKey}`).then(r => r.data);
+export const adminGetSeoMedia = () => api.get('/admin/seo/media').then(r => r.data.data);
+export const adminUploadSeoMedia = (formData) => api.post('/admin/seo/upload', formData, {
   headers: { 'Content-Type': 'multipart/form-data' },
 }).then(r => r.data);
 

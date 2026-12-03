@@ -8,6 +8,7 @@ import RouteGlobe from '../components/RouteGlobe';
 import AttackSurfaceHero from '../components/cyber/AttackSurfaceHero';
 import { getAssetUrl } from '../utils/assets';
 import { isSectionVisible } from '../utils/sections';
+import DynamicPageBlocks from '../components/DynamicPageBlocks';
 import {
   getSettings,
   getSections,
@@ -280,6 +281,7 @@ const normalizeImg = (path, fallback = '') => {
 export default function CyberSecurityPage() {
   const [settings, setSettings] = useState({});
   const [sections, setSections] = useState({});
+  const seoBlocks = null;
   const [cyberServices, setCyberServices] = useState([]);
   const [practices, setPractices] = useState(DEFAULT_PRACTICES);
   const [practicesSettings, setPracticesSettings] = useState({
@@ -410,8 +412,10 @@ export default function CyberSecurityPage() {
       <Header settings={settings} />
 
       <main className="df-page cyber-track-view">
-        {/* ================= 1. HERO SECTION ================= */}
-        {isSectionVisible(sections, 'cyber_hero') && (
+        <DynamicPageBlocks
+          blocks={seoBlocks}
+          builtinSections={{
+            cyber_hero: isSectionVisible(sections, 'cyber_hero') && (
           <section className="hero" id="home">
             <div className="hero-bg"></div>
 
@@ -463,10 +467,8 @@ export default function CyberSecurityPage() {
               <AttackSurfaceHero />
             </div>
           </section>
-        )}
-
-        {/* ================= 2. ABOUT CYBER DEFENSE ================= */}
-        {isSectionVisible(sections, 'cyber_about') && (
+            ),
+            cyber_about: isSectionVisible(sections, 'cyber_about') && (
           <section className="section about-section cyber-about-section" id="about">
             <div className="about-ambient-glow about-glow-left" aria-hidden="true"></div>
             <div className="about-ambient-glow about-glow-right" aria-hidden="true"></div>
@@ -650,10 +652,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 3. CORE CYBER CAPABILITIES (3 PILLARS) ================= */}
-        {isSectionVisible(sections, 'cyber_capabilities') && (
+            ),
+            cyber_capabilities: isSectionVisible(sections, 'cyber_capabilities') && (
           <section className="section cyber-capabilities-section" id="capabilities">
             <div className="container">
               <div className="section-heading text-center">
@@ -738,10 +738,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 4. HUD STATS COUNTER BAR ================= */}
-        {isSectionVisible(sections, 'cyber_stats') && (
+            ),
+            cyber_stats: isSectionVisible(sections, 'cyber_stats') && (
           <section className="stats-section cyber-stats-section">
             <div className="container">
               <div className="stats-counter-grid cyber-hud-stats">
@@ -762,10 +760,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 5. CORE CYBER PRACTICES (BENTO GRID) ================= */}
-        {isSectionVisible(sections, 'cyber_practices') && (
+            ),
+            cyber_practices: isSectionVisible(sections, 'cyber_practices') && (
           <section className="section services-section cyber-practices-section" id="services">
             <span id="practices" style={{ display: 'block', position: 'relative', top: '-100px', visibility: 'hidden' }}></span>
             <div className="container">
@@ -839,10 +835,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 6. STRUCTURED DEFENSE LIFECYCLE (5-STAGE PIPELINE) ================= */}
-        {isSectionVisible(sections, 'cyber_process') && (
+            ),
+            cyber_process: isSectionVisible(sections, 'cyber_process') && (
           <section className="section process-section cyber-process-section" id="process">
             <div className="container">
               <div className="section-heading text-center">
@@ -887,10 +881,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 7. CYBER INTELLIGENCE FOR EVERY INDUSTRY ================= */}
-        {isSectionVisible(sections, 'cyber_industries') && (
+            ),
+            cyber_industries: isSectionVisible(sections, 'cyber_industries') && (
           <section className="section industries-section cyber-industries-section" id="industries">
             <div className="container industries-container">
               <div className="section-heading text-center">
@@ -977,10 +969,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 8. FROM STARTUPS TO MULTINATIONALS (TIERS & PARTNERS) ================= */}
-        {isSectionVisible(sections, 'cyber_clients') && (
+            ),
+            cyber_clients: isSectionVisible(sections, 'cyber_clients') && (
           <section className="section clients-section cyber-clients-section">
             <div className="container">
               <div className="section-heading text-center">
@@ -1056,10 +1046,8 @@ export default function CyberSecurityPage() {
               )}
             </div>
           </section>
-        )}
-
-        {/* ================= 9. GLOBAL REACH & WORLD GLOBE ================= */}
-        {isSectionVisible(sections, 'cyber_coverage') && (
+            ),
+            cyber_coverage: isSectionVisible(sections, 'cyber_coverage') && (
           <section className="section coverage-section" id="coverage">
             <div className="container">
               <div className="coverage-grid">
@@ -1105,10 +1093,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 10. ACCREDITATIONS & CREDENTIALS ================= */}
-        {isSectionVisible(sections, 'cyber_credentials') && accreditations.length > 0 && (
+            ),
+            cyber_credentials: isSectionVisible(sections, 'cyber_credentials') && accreditations.length > 0 && (
           <section className="section credentials-section" id="credentials">
             <div className="container">
               <div className="section-heading text-center">
@@ -1160,10 +1146,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 11. CYBER ATTACK SURFACE SIMULATOR PROBES ================= */}
-        {isSectionVisible(sections, 'cyber_simulator') && (
+            ),
+            cyber_simulator: isSectionVisible(sections, 'cyber_simulator') && (
           <section className="section tools-section cyber-tools-section" id="company">
             <div className="container">
               <div className="section-heading text-center">
@@ -1202,10 +1186,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 12. FAQ (HELP CENTER) ================= */}
-        {isSectionVisible(sections, 'cyber_faq') && (
+            ),
+            cyber_faq: isSectionVisible(sections, 'cyber_faq') && (
           <section className="section ci-faq-section cyber-faq-section" id="faq">
             <div className="container">
               <div className="ci-faq-grid">
@@ -1269,10 +1251,8 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 13. CTA BANNER & CONTACT FORM ================= */}
-        {isSectionVisible(sections, 'cyber_contact') && (
+            ),
+            cyber_contact: isSectionVisible(sections, 'cyber_contact') && (
           <section className="contact-section" id="contact">
             <div className="container">
               <div className="cta-banner-box">
@@ -1303,7 +1283,9 @@ export default function CyberSecurityPage() {
               </div>
             </div>
           </section>
-        )}
+            ),
+          }}
+        />
       </main>
 
       <Footer settings={settings} sections={sections} />

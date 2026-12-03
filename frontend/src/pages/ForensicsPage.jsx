@@ -13,6 +13,7 @@ import CiWorldMap from '../components/forensics/CiWorldMap';
 import CiCtaCanvas from '../components/forensics/CiCtaCanvas';
 import { getAssetUrl } from '../utils/assets';
 import { isSectionVisible } from '../utils/sections';
+import DynamicPageBlocks from '../components/DynamicPageBlocks';
 import {
   getSettings,
   getSections,
@@ -245,6 +246,7 @@ export default function ForensicsPage() {
   const [accreditations, setAccreditations] = useState(DEFAULT_ACCREDITATIONS);
   const [faqs, setFaqs] = useState(DEFAULT_FAQS);
   const [openFaq, setOpenFaq] = useState(null);
+  const seoBlocks = null;
 
   // Typewriter effect state
   const [typewriterText, setTypewriterText] = useState(TYPEWRITER_PHRASES[0]);
@@ -386,8 +388,10 @@ export default function ForensicsPage() {
       <Header settings={settings} />
 
       <main className="cyber-intelligence-page forensics-track-view">
-        {/* ================= 1. HERO SECTION ================= */}
-        {isSectionVisible(sections, 'inv_hero') && (
+        <DynamicPageBlocks
+          blocks={seoBlocks}
+          builtinSections={{
+            inv_hero: isSectionVisible(sections, 'inv_hero') && (
           <section className="ci-hero" id="ci-home">
             {/* Particle canvas background */}
             <CiHeroCanvas />
@@ -446,13 +450,9 @@ export default function ForensicsPage() {
               <CiLiveTrace />
             </div>
           </section>
-        )}
-
-        {/* ================= 2. 9-PILLAR INTERACTIVE SHOWCASE MATRIX ================= */}
-        {isSectionVisible(sections, 'inv_showcase') && <CiShowcaseMatrix />}
-
-        {/* ================= 3. COMPREHENSIVE DIGITAL INVESTIGATION SOLUTIONS ================= */}
-        {isSectionVisible(sections, 'inv_services') && (
+            ),
+            inv_showcase: isSectionVisible(sections, 'inv_showcase') && <CiShowcaseMatrix />,
+            inv_services: isSectionVisible(sections, 'inv_services') && (
           <section className="section ci-services-section" id="ci-services">
             <div className="container">
               <div className="section-heading text-center ci-reveal">
@@ -499,13 +499,9 @@ export default function ForensicsPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 4. EVIDENTIARY PROCESS (5 FORENSIC TIMELINE NODES) ================= */}
-        {isSectionVisible(sections, 'inv_process') && <CiProcessTimeline />}
-
-        {/* ================= 5. INCIDENTS & THREATS WE INVESTIGATE (3D FIBONACCI KEYWORD GLOBE) ================= */}
-        {isSectionVisible(sections, 'inv_risks') && (
+            ),
+            inv_process: isSectionVisible(sections, 'inv_process') && <CiProcessTimeline />,
+            inv_risks: isSectionVisible(sections, 'inv_risks') && (
           <section className="section ci-risks-section" id="ci-risks">
             <div className="container">
               <div className="section-heading text-center ci-reveal">
@@ -523,10 +519,8 @@ export default function ForensicsPage() {
               <CiThreatGlobe />
             </div>
           </section>
-        )}
-
-        {/* ================= 6. MEMBERSHIPS, ASSOCIATIONS & ACCREDITATIONS ================= */}
-        {isSectionVisible(sections, 'inv_credentials') && accreditations.length > 0 && (
+            ),
+            inv_credentials: isSectionVisible(sections, 'inv_credentials') && accreditations.length > 0 && (
           <section
             className="section credentials-section"
             id="credentials"
@@ -585,13 +579,9 @@ export default function ForensicsPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 7. GLOBAL FOOTPRINT (WORLD MAP + STATS) ================= */}
-        {isSectionVisible(sections, 'inv_coverage') && <CiWorldMap />}
-
-        {/* ================= 8. ORGANIZATIONS THAT TRUST CYBERKOVAI ================= */}
-        {isSectionVisible(sections, 'inv_clients') && clients.length > 0 && (
+            ),
+            inv_coverage: isSectionVisible(sections, 'inv_coverage') && <CiWorldMap />,
+            inv_clients: isSectionVisible(sections, 'inv_clients') && clients.length > 0 && (
           <section className="section ci-clients-section" id="ci-clients">
             <div className="container">
               <div className="section-heading text-center ci-reveal">
@@ -631,10 +621,8 @@ export default function ForensicsPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 9. CASE TESTIMONIALS ================= */}
-        {isSectionVisible(sections, 'show_testimonials') && (settings.show_testimonials !== false && settings.show_testimonials !== 0 && settings.show_testimonials !== '0') && testimonials.length > 0 && (
+            ),
+            show_testimonials: isSectionVisible(sections, 'show_testimonials') && (settings.show_testimonials !== false && settings.show_testimonials !== 0 && settings.show_testimonials !== '0') && testimonials.length > 0 && (
           <section className="section ci-testimonials" id="ci-testimonials">
             <div className="container">
               <div className="section-heading text-center ci-reveal">
@@ -669,10 +657,8 @@ export default function ForensicsPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 10. FAQ (HELP CENTER) ================= */}
-        {isSectionVisible(sections, 'inv_faq') && (
+            ),
+            inv_faq: isSectionVisible(sections, 'inv_faq') && (
           <section className="section ci-faq-section" id="ci-faq">
             <div className="container">
               <div className="ci-faq-grid">
@@ -735,10 +721,8 @@ export default function ForensicsPage() {
               </div>
             </div>
           </section>
-        )}
-
-        {/* ================= 11. FINAL CTA & CONFIDENTIAL INQUIRY FORM ================= */}
-        {isSectionVisible(sections, 'inv_contact') && (
+            ),
+            inv_contact: isSectionVisible(sections, 'inv_contact') && (
           <section className="ci-final-cta" id="contact" style={{ padding: '4.5rem 0' }}>
             <CiCtaCanvas />
 
@@ -787,7 +771,9 @@ export default function ForensicsPage() {
               </div>
             </div>
           </section>
-        )}
+            ),
+          }}
+        />
       </main>
 
       <Footer settings={settings} sections={sections} />

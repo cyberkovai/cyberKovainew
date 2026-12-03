@@ -13,6 +13,7 @@ import AboutPage from './pages/AboutPage';
 import TeamPage from './pages/TeamPage';
 import ContactPage from './pages/ContactPage';
 import LegalPage from './pages/LegalPage';
+import SeoLandingPage from './pages/SeoLandingPage';
 
 // Admin Pages
 import AdminLogin from './admin/AdminLogin';
@@ -31,6 +32,7 @@ import AdminLegalPages from './admin/AdminLegalPages';
 import AdminSectionVisibility from './admin/AdminSectionVisibility';
 import AdminSettings from './admin/AdminSettings';
 import AdminProfile from './admin/AdminProfile';
+import AdminSeoManagement from './admin/AdminSeoManagement';
 
 function DigitalForensicsRoute() {
   const location = useLocation();
@@ -97,6 +99,11 @@ export default function App() {
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/contact.php" element={<ContactPage />} />
 
+      {/* Admin-Created Dynamic SEO Pages */}
+      <Route path="/:slug" element={<SeoLandingPage />} />
+      <Route path="/seo/:slug" element={<SeoLandingPage />} />
+      <Route path="/p/:slug" element={<SeoLandingPage />} />
+
       {/* Service Detail Dynamic Pages */}
       <Route path="/services/:slug" element={<ServiceDetailPage />} />
       <Route path="/services/:slug.php" element={<ServiceDetailPage />} />
@@ -155,6 +162,8 @@ export default function App() {
       <Route path="/admin/settings.php" element={<ProtectedAdminRoute><AdminSettings /></ProtectedAdminRoute>} />
       <Route path="/admin/profile" element={<ProtectedAdminRoute><AdminProfile /></ProtectedAdminRoute>} />
       <Route path="/admin/profile.php" element={<ProtectedAdminRoute><AdminProfile /></ProtectedAdminRoute>} />
+      <Route path="/admin/seo" element={<ProtectedAdminRoute><AdminSeoManagement /></ProtectedAdminRoute>} />
+      <Route path="/admin/seo.php" element={<ProtectedAdminRoute><AdminSeoManagement /></ProtectedAdminRoute>} />
 
       {/* Fallback to portal */}
       <Route path="*" element={<Navigate to="/" replace />} />

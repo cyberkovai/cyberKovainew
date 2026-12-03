@@ -76,6 +76,10 @@ router.get('/legal/:key', publicController.getLegalPolicyByKey);
 // Contact Form (matches process-contact.php)
 router.post('/contact', rateLimiter({ maxAttempts: 10, windowMs: 15 * 60 * 1000 }), publicController.processContact);
 
+// Public SEO & Dynamic Page Content (Published only)
+router.get('/seo', publicController.getSeoPages);
+router.get('/seo/:pageKey', publicController.getSeoPage);
+
 // ==========================================
 // AUTHENTICATION ROUTES
 // ==========================================
@@ -170,6 +174,18 @@ router.put('/admin/legal/:key', requireAuth, adminController.saveLegalPolicy);
 
 // Upload
 router.post('/admin/upload', requireAuth, upload.single('file'), adminController.uploadFile);
+
+// SEO Management (Admin-created SEO pages)
+router.get('/admin/seo', requireAuth, adminController.getSeoPages);
+router.post('/admin/seo', requireAuth, adminController.createSeoPage);
+router.get('/admin/seo/media', requireAuth, adminController.getSeoMedia);
+router.post('/admin/seo/upload', requireAuth, upload.single('file'), adminController.uploadSeoMedia);
+router.get('/admin/seo/:pageKey', requireAuth, adminController.getSeoPage);
+router.get('/admin/seo/:pageKey/preview', requireAuth, adminController.getSeoPagePreview);
+router.put('/admin/seo/:pageKey/draft', requireAuth, adminController.saveSeoPageDraft);
+router.post('/admin/seo/:pageKey/publish', requireAuth, adminController.publishSeoPage);
+router.post('/admin/seo/:pageKey/discard', requireAuth, adminController.discardSeoPageDraft);
+router.delete('/admin/seo/:pageKey', requireAuth, adminController.deleteSeoPage);
 
 export default router;
 

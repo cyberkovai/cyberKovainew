@@ -6,6 +6,7 @@ import LiveChatWidget from '../components/LiveChatWidget';
 import { getSettings, getTeam } from '../api/client';
 import { useTrack } from '../context/TrackContext';
 import { getAssetUrl } from '../utils/assets';
+import DynamicPageBlocks from '../components/DynamicPageBlocks';
 
 const DEFAULT_PHOTO = 'assets/images/arun_s.png';
 
@@ -112,6 +113,7 @@ export default function TeamPage() {
   const [settings, setSettings] = useState(null);
   const [teamMembers, setTeamMembers] = useState(DEFAULT_TEAM);
   const { activeTrack } = useTrack();
+  const seoBlocks = null;
 
   useEffect(() => {
     getSettings().then(setSettings).catch(() => setSettings({}));
@@ -144,121 +146,127 @@ export default function TeamPage() {
       <Header settings={settings || {}} />
 
       <main className="about-page team-page-view">
-        {/* ================= HERO / BREADCRUMB ================= */}
-        <section className="about-hero-header">
-          <div className="container">
-            <div className="breadcrumb">
-              <Link to={homeUrl}>Home</Link> <span className="sep">/</span> <Link to={aboutUrl}>About</Link> <span className="sep">/</span> <span className="current">Our Team</span>
-            </div>
-            <h1 className="page-title">
-              Leadership &amp; <span className="gradient-text">Security Architects</span>
-            </h1>
-            <p className="section-subtitle" style={{ maxWidth: '720px', margin: '1rem auto 0', opacity: 0.85 }}>
-              Led by elite cybersecurity practitioners, principal enterprise architects, and seasoned cyber crime investigators.
-            </p>
-          </div>
-        </section>
+        <DynamicPageBlocks
+          blocks={seoBlocks}
+          builtinSections={{
+            team_hero: (
+              <section className="about-hero-header">
+                <div className="container">
+                  <div className="breadcrumb">
+                    <Link to={homeUrl}>Home</Link> <span className="sep">/</span> <Link to={aboutUrl}>About</Link> <span className="sep">/</span> <span className="current">Our Team</span>
+                  </div>
+                  <h1 className="page-title">
+                    Leadership &amp; <span className="gradient-text">Security Architects</span>
+                  </h1>
+                  <p className="section-subtitle" style={{ maxWidth: '720px', margin: '1rem auto 0', opacity: 0.85 }}>
+                    Led by elite cybersecurity practitioners, principal enterprise architects, and seasoned cyber crime investigators.
+                  </p>
+                </div>
+              </section>
+            ),
+            team_leadership: (
+              <section className="section team-section" id="team">
+                <div className="container">
+                  <div className="team-showcase-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
+                    {visibleMembers.length > 0 ? (
+                      visibleMembers.map((member) => {
+                        const specializations = toList(member.specializations);
+                        const domains = Array.isArray(member.domains) ? member.domains.filter(Boolean) : [];
 
-        {/* ================= TEAM SHOWCASE SECTION ================= */}
-        <section className="section team-section" id="team">
-          <div className="container">
-            <div className="team-showcase-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-              {visibleMembers.length > 0 ? (
-                visibleMembers.map((member) => {
-                  const specializations = toList(member.specializations);
-                  const domains = Array.isArray(member.domains) ? member.domains.filter(Boolean) : [];
-
-                  return (
-                    <div key={member.id} className="team-leader-card">
-                      <div className="leader-visual-wrap">
-                        <div className="leader-img-frame">
-                          <img
-                            src={resolvePhotoUrl(member.photo)}
-                            alt={`${member.name} - ${member.role}`}
-                            className="leader-photo"
-                          />
-                          {member.experience && (
-                            <div className="leader-exp-badge">
-                              <strong>{member.experience}</strong>
-                              <span>YEARS EXP</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="leader-info-wrap">
-                        <div className="leader-header-bar">
-                          <div>
-                            <h3 className="leader-name">{member.name}</h3>
-                            <div className="leader-primary-role">
-                              {member.company && (
-                                <span className="ibm-tag">{member.company}</span>
-                              )}
-                              <span className="role-text">{member.role}</span>
-                            </div>
-                          </div>
-                          {member.badge && (
-                            <div className="leader-badge-pill">
-                              <span className="pulse-indicator"></span> {member.badge}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Specializations Pills */}
-                        {specializations.length > 0 && (
-                          <div className="leader-tags-cloud">
-                            {specializations.map((spec, i) => (
-                              <span key={`${spec}-${i}`} className="tag-pill">{spec}</span>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Executive Bio */}
-                        {member.bio && (
-                          <div className="leader-bio-quote">
-                            <p style={{ whiteSpace: 'pre-line' }}>{member.bio}</p>
-                          </div>
-                        )}
-
-                        {/* Domain Capabilities */}
-                        {domains.length > 0 && (
-                          <div className="leader-domains-grid">
-                            {domains.map((dom, i) => (
-                              <div key={`${dom.title || 'domain'}-${i}`} className="domain-badge-item">
-                                <div className="domain-icon">{renderDomainIcon(dom)}</div>
-                                <div>
-                                  <strong>{dom.title || ''}</strong>
-                                  <span>{dom.desc || ''}</span>
-                                </div>
+                        return (
+                          <div key={member.id} className="team-leader-card">
+                            <div className="leader-visual-wrap">
+                              <div className="leader-img-frame">
+                                <img
+                                  src={resolvePhotoUrl(member.photo)}
+                                  alt={`${member.name} - ${member.role}`}
+                                  className="leader-photo"
+                                />
+                                {member.experience && (
+                                  <div className="leader-exp-badge">
+                                    <strong>{member.experience}</strong>
+                                    <span>YEARS EXP</span>
+                                  </div>
+                                )}
                               </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p style={{ textAlign: 'center', opacity: 0.7 }}>No team profiles published at this time.</p>
-              )}
-            </div>
-          </div>
-        </section>
+                            </div>
 
-        {/* ================= CALL TO ACTION ================= */}
-        <section className="section about-cta-section">
-          <div className="container">
-            <div className="about-cta-banner">
-              <div className="cta-inner-content">
-                <h2>Consult With Our <span className="gradient-text">Lead Architects</span></h2>
-                <p>Discuss your enterprise security posture, risk strategy, or investigative requirements in confidence.</p>
-                <Link to={contactUrl} className="btn cta-purple-btn">
-                  Schedule a Consultation <span className="arrow">➔</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+                            <div className="leader-info-wrap">
+                              <div className="leader-header-bar">
+                                <div>
+                                  <h3 className="leader-name">{member.name}</h3>
+                                  <div className="leader-primary-role">
+                                    {member.company && (
+                                      <span className="ibm-tag">{member.company}</span>
+                                    )}
+                                    <span className="role-text">{member.role}</span>
+                                  </div>
+                                </div>
+                                {member.badge && (
+                                  <div className="leader-badge-pill">
+                                    <span className="pulse-indicator"></span> {member.badge}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Specializations Pills */}
+                              {specializations.length > 0 && (
+                                <div className="leader-tags-cloud">
+                                  {specializations.map((spec, i) => (
+                                    <span key={`${spec}-${i}`} className="tag-pill">{spec}</span>
+                                  ))}
+                                </div>
+                              )}
+
+                              {/* Executive Bio */}
+                              {member.bio && (
+                                <div className="leader-bio-quote">
+                                  <p style={{ whiteSpace: 'pre-line' }}>{member.bio}</p>
+                                </div>
+                              )}
+
+                              {/* Domain Capabilities */}
+                              {domains.length > 0 && (
+                                <div className="leader-domains-grid">
+                                  {domains.map((dom, i) => (
+                                    <div key={`${dom.title || 'domain'}-${i}`} className="domain-badge-item">
+                                      <div className="domain-icon">{renderDomainIcon(dom)}</div>
+                                      <div>
+                                        <strong>{dom.title || ''}</strong>
+                                        <span>{dom.desc || ''}</span>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <p style={{ textAlign: 'center', opacity: 0.7 }}>No team profiles published at this time.</p>
+                    )}
+                  </div>
+                </div>
+              </section>
+            ),
+            team_cta: (
+              <section className="section about-cta-section">
+                <div className="container">
+                  <div className="about-cta-banner">
+                    <div className="cta-inner-content">
+                      <h2>Consult With Our <span className="gradient-text">Lead Architects</span></h2>
+                      <p>Discuss your enterprise security posture, risk strategy, or investigative requirements in confidence.</p>
+                      <Link to={contactUrl} className="btn cta-purple-btn">
+                        Schedule a Consultation <span className="arrow">➔</span>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            ),
+          }}
+        />
       </main>
 
       <Footer settings={settings || {}} />

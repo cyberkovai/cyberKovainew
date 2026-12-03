@@ -453,5 +453,164 @@ export const adminController = {
       return res.status(400).json({ success: false, message: err.message });
     }
   },
+
+  // ==========================================
+  // SEO MANAGEMENT & DYNAMIC PAGE CONTENT BUILDER
+  // ==========================================
+  async getSeoPages(req, res) {
+    try {
+      const pages = await storageService.getSeoPages(true);
+      return res.json({ success: true, data: pages });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async getSeoPage(req, res) {
+    try {
+      const page = await storageService.getSeoPage(req.params.pageKey, 'admin');
+      if (!page) {
+        return res.status(404).json({ success: false, message: 'SEO page not found.' });
+      }
+      return res.json({ success: true, data: page });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async getSeoPagePreview(req, res) {
+    try {
+      const page = await storageService.getSeoPage(req.params.pageKey, 'draft');
+      if (!page) {
+        return res.status(404).json({ success: false, message: 'SEO page not found.' });
+      }
+      return res.json({ success: true, data: page });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async createSeoPage(req, res) {
+    try {
+      const { page_name, url_slug } = req.body || {};
+      if (!page_name || !String(page_name).trim()) {
+        return res.status(400).json({ success: false, message: 'Page name is required.' });
+      }
+      const created = await storageService.createSeoPage({ page_name, url_slug });
+      await storageService.addAuditLog(req.user.username, 'seo_page_created', { pageKey: created.page_key }, req.ip, req.headers['user-agent']);
+      return res.status(201).json({ success: true, message: 'SEO page created.', data: created });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async saveSeoPageDraft(req, res) {
+    try {
+      const { pageKey } = req.params;
+      const saved = await storageService.saveSeoPageDraft(pageKey, req.body);
+      if (!saved) {
+        return res.status(404).json({ success: false, message: 'SEO page not found.' });
+      }
+      await storageService.addAuditLog(req.user.username, 'seo_draft_saved', { pageKey }, req.ip, req.headers['user-agent']);
+      return res.json({ success: true, message: 'SEO draft saved successfully.', data: saved });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async publishSeoPage(req, res) {
+    try {
+      const { pageKey } = req.params;
+      const hasPayload = req.body && (req.body.draft_seo || req.body.draft_blocks || req.body.draft_content || req.body.seo || req.body.content);
+      const published = await storageService.publishSeoPage(pageKey, hasPayload ? req.body : null);
+      if (!published) {
+        return res.status(404).json({ success: false, message: 'SEO page not found.' });
+      }
+      await storageService.addAuditLog(req.user.username, 'seo_page_published', { pageKey }, req.ip, req.headers['user-agent']);
+      return res.json({ success: true, message: 'SEO changes published to live site.', data: published });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async deleteSeoPage(req, res) {
+    try {
+      const { pageKey } = req.params;
+      const deleted = await storageService.deleteSeoPage(pageKey);
+      if (!deleted) {
+        return res.status(404).json({ success: false, message: 'SEO page not found.' });
+      }
+      await storageService.addAuditLog(req.user.username, 'seo_page_deleted', { pageKey }, req.ip, req.headers['user-agent']);
+      return res.json({ success: true, message: 'SEO page deleted successfully.' });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async discardSeoPageDraft(req, res) {
+    try {
+      const { pageKey } = req.params;
+      const reverted = await storageService.discardSeoPageDraft(pageKey);
+      if (!reverted) {
+        return res.status(404).json({ success: false, message: 'SEO page not found.' });
+      }
+      await storageService.addAuditLog(req.user.username, 'seo_draft_discarded', { pageKey }, req.ip, req.headers['user-agent']);
+      return res.json({ success: true, message: 'Draft changes discarded.', data: reverted });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async uploadSeoMedia(req, res) {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: 'No image file uploaded.' });
+      }
+      const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedMimes.includes(req.file.mimetype)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid image format for SEO media. Only JPG, PNG, and WebP are allowed.',
+        });
+      }
+      const pageKey = req.body.pageKey || 'seo';
+      const fileUrl = await storageService.handleFileUpload(req.file, `seo_${pageKey}`);
+      const filename = typeof fileUrl === 'string' ? fileUrl.split('/').pop() : req.file.originalname;
+      const meta = await storageService.recordSeoMedia({
+        page_key: pageKey,
+        url: fileUrl,
+        filename,
+        original_name: req.file.originalname,
+        mime_type: req.file.mimetype,
+        size_bytes: req.file.size,
+        alt_text: req.body.altText || '',
+      });
+      await storageService.addAuditLog(req.user.username, 'seo_media_uploaded', { pageKey, filename }, req.ip, req.headers['user-agent']);
+      return res.json({
+        success: true,
+        message: 'Image uploaded successfully.',
+        url: fileUrl,
+        data: {
+          url: fileUrl,
+          filename,
+          originalName: req.file.originalname,
+          mimeType: req.file.mimetype,
+          sizeBytes: req.file.size,
+          id: meta.id,
+        },
+      });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+  },
+
+  async getSeoMedia(req, res) {
+    try {
+      const items = await storageService.getSeoMediaList();
+      return res.json({ success: true, data: items });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
 };
 
