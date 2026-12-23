@@ -215,5 +215,14 @@ export const publicController = {
       return res.status(500).json({ success: false, message: err.message });
     }
   },
+
+  async getBuiltinPagesSeo(req, res) {
+    try {
+      const pages = await storageService.getBuiltinPagesSeo();
+      return res.json({ success: true, data: pages });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
 };
 

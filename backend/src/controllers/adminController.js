@@ -612,5 +612,34 @@ export const adminController = {
       return res.status(500).json({ success: false, message: err.message });
     }
   },
+
+  async getBuiltinPagesSeo(req, res) {
+    try {
+      const pages = await storageService.getBuiltinPagesSeo();
+      return res.json({ success: true, data: pages });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  async saveBuiltinPageSeo(req, res) {
+    try {
+      const pageKey = decodeURIComponent(req.params.pageKey || '');
+      const saved = await storageService.saveBuiltinPageSeo(pageKey, req.body || {});
+      if (!saved) {
+        return res.status(404).json({ success: false, message: 'Page not found.' });
+      }
+      await storageService.addAuditLog(
+        req.user.username,
+        'builtin_page_seo_updated',
+        { pageKey, url_slug: saved.url_slug },
+        req.ip,
+        req.headers['user-agent'],
+      );
+      return res.json({ success: true, message: 'Page SEO settings saved.', data: saved });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
 };
 

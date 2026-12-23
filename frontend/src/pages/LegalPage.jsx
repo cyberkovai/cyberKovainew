@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import LiveChatWidget from '../components/LiveChatWidget';
 import { getSettings, getLegalPolicies } from '../api/client';
 import { useTrack } from '../context/TrackContext';
+import { usePageSeo } from '../context/PageSeoContext';
 
 export default function LegalPage({ defaultKey = 'privacy' }) {
   const location = useLocation();
@@ -12,6 +13,13 @@ export default function LegalPage({ defaultKey = 'privacy' }) {
   const [settings, setSettings] = useState({});
   const [policies, setPolicies] = useState({});
   const [currentKey, setCurrentKey] = useState(defaultKey);
+  const legalSeoKey =
+    currentKey === 'terms'
+      ? 'terms-conditions'
+      : currentKey === 'disclosure'
+        ? 'security-disclosure'
+        : 'privacy-policy';
+  usePageSeo(legalSeoKey);
 
   // Determine key from URL path
   useEffect(() => {

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTrack } from '../context/TrackContext';
+import { usePageSeo } from '../context/PageSeoContext';
 import { getAssetUrl } from '../utils/assets';
 
 export default function PortalPage() {
+  usePageSeo('portal');
   const { activeTrack, switchTrack } = useTrack();
   const [activeCard, setActiveCard] = useState(activeTrack || 'forensics');
   const navigate = useNavigate();

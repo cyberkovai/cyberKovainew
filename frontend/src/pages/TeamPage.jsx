@@ -7,6 +7,7 @@ import { getSettings, getTeam } from '../api/client';
 import { useTrack } from '../context/TrackContext';
 import { getAssetUrl } from '../utils/assets';
 import DynamicPageBlocks from '../components/DynamicPageBlocks';
+import { usePageSeo } from '../context/PageSeoContext';
 
 const DEFAULT_PHOTO = 'assets/images/arun_s.png';
 
@@ -110,6 +111,7 @@ const renderDomainIcon = (dom) => {
 };
 
 export default function TeamPage() {
+  usePageSeo('team');
   const [settings, setSettings] = useState(null);
   const [teamMembers, setTeamMembers] = useState(DEFAULT_TEAM);
   const { activeTrack } = useTrack();

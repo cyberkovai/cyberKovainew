@@ -79,6 +79,7 @@ router.post('/contact', rateLimiter({ maxAttempts: 10, windowMs: 15 * 60 * 1000 
 // Public SEO & Dynamic Page Content (Published only)
 router.get('/seo', publicController.getSeoPages);
 router.get('/seo/:pageKey', publicController.getSeoPage);
+router.get('/page-seo', publicController.getBuiltinPagesSeo);
 
 // ==========================================
 // AUTHENTICATION ROUTES
@@ -186,6 +187,10 @@ router.put('/admin/seo/:pageKey/draft', requireAuth, adminController.saveSeoPage
 router.post('/admin/seo/:pageKey/publish', requireAuth, adminController.publishSeoPage);
 router.post('/admin/seo/:pageKey/discard', requireAuth, adminController.discardSeoPageDraft);
 router.delete('/admin/seo/:pageKey', requireAuth, adminController.deleteSeoPage);
+
+// Non-SEO / Built-in Pages SEO Metadata (Slug, Meta Description, Canonical)
+router.get('/admin/page-seo', requireAuth, adminController.getBuiltinPagesSeo);
+router.put('/admin/page-seo/:pageKey', requireAuth, adminController.saveBuiltinPageSeo);
 
 export default router;
 

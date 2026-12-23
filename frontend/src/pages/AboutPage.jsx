@@ -8,8 +8,10 @@ import { useTrack } from '../context/TrackContext';
 import { getAssetUrl } from '../utils/assets';
 import { isSectionVisible } from '../utils/sections';
 import DynamicPageBlocks from '../components/DynamicPageBlocks';
+import { usePageSeo } from '../context/PageSeoContext';
 
 export default function AboutPage() {
+  usePageSeo('about');
   const [settings, setSettings] = useState({});
   const [sections, setSections] = useState({});
   const { activeTrack } = useTrack();

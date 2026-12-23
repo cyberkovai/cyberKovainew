@@ -1,6 +1,7 @@
 import React from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
+import { PageSeoProvider, usePageSeoContext } from './context/PageSeoContext';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
 
@@ -57,9 +58,56 @@ function ProtectedAdminRoute({ children }) {
   return children;
 }
 
+function DynamicSlugOrSeoRoute() {
+  const { slug } = useParams();
+  const { loaded, findBuiltinPageBySlug } = usePageSeoContext();
+
+  if (!loaded) {
+    return (
+      <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9a97b4' }}>
+        Loading page...
+      </div>
+    );
+  }
+
+  const matched = findBuiltinPageBySlug(slug);
+  if (matched) {
+    switch (matched.page_key) {
+      case 'portal':
+        return <PortalPage />;
+      case 'cyber-security':
+        return <CyberSecurityPage />;
+      case 'forensics':
+        return <ForensicsPage />;
+      case 'about':
+        return <AboutPage />;
+      case 'team':
+        return <TeamPage />;
+      case 'contact':
+        return <ContactPage />;
+      case 'cyber-investigation-hub':
+        return <CyberInvestigationDirectoryPage />;
+      case 'privacy-policy':
+        return <LegalPage defaultKey="privacy" />;
+      case 'terms-conditions':
+        return <LegalPage defaultKey="terms" />;
+      case 'security-disclosure':
+        return <LegalPage defaultKey="disclosure" />;
+      default:
+        if (matched.page_key && matched.page_key.startsWith('service:')) {
+          const svcSlug = matched.service_slug || matched.page_key.slice('service:'.length);
+          return <ServiceDetailPage overrideSlug={svcSlug} />;
+        }
+        break;
+    }
+  }
+
+  return <SeoLandingPage />;
+}
+
 export default function App() {
   return (
-    <>
+    <PageSeoProvider>
       <ScrollToTop />
       <Routes>
       {/* Selection Portal */}
@@ -104,8 +152,8 @@ export default function App() {
       <Route path="/cyber-investigation-hub" element={<CyberInvestigationDirectoryPage />} />
       <Route path="/cyber-investigation-hub.php" element={<CyberInvestigationDirectoryPage />} />
 
-      {/* Admin-Created Dynamic SEO Pages */}
-      <Route path="/:slug" element={<SeoLandingPage />} />
+      {/* Admin-Created Dynamic SEO Pages (also resolves custom built-in page slugs) */}
+      <Route path="/:slug" element={<DynamicSlugOrSeoRoute />} />
       <Route path="/seo/:slug" element={<SeoLandingPage />} />
       <Route path="/p/:slug" element={<SeoLandingPage />} />
 
@@ -172,9 +220,9 @@ export default function App() {
 
       {/* Fallback to portal */}
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-    <ScrollToTopButton />
-    </>
+      </Routes>
+      <ScrollToTopButton />
+    </PageSeoProvider>
   );
 }
 

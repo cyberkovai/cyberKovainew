@@ -10,6 +10,8 @@ import {
   adminDeleteSeoPage,
   adminGetSeoMedia,
   adminUploadSeoMedia,
+  adminGetPageSeo,
+  adminSavePageSeo,
 } from '../api/client';
 import { evaluateSeoScore, formatBytes } from '../utils/seoScore';
 import { getAssetUrl } from '../utils/assets';
@@ -364,6 +366,87 @@ export default function AdminSeoManagement() {
   const [creating, setCreating] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState(null);
   const [pagesTableOpen, setPagesTableOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState('seo-pages');
+  const [builtinPages, setBuiltinPages] = useState([]);
+  const [builtinLoading, setBuiltinLoading] = useState(false);
+  const [selectedBuiltinKey, setSelectedBuiltinKey] = useState('portal');
+  const [builtinForm, setBuiltinForm] = useState({
+    url_slug: '',
+    seo_title: '',
+    meta_description: '',
+    canonical_url: '',
+  });
+  const [savingBuiltin, setSavingBuiltin] = useState(false);
+  const [builtinFilter, setBuiltinFilter] = useState('all');
+  const [builtinSearch, setBuiltinSearch] = useState('');
+
+  const loadBuiltinPages = async (preferKey = selectedBuiltinKey) => {
+    setBuiltinLoading(true);
+    try {
+      const list = await adminGetPageSeo();
+      const items = Array.isArray(list) ? list : [];
+      setBuiltinPages(items);
+      const target = items.find((p) => p.page_key === preferKey) || items[0];
+      if (target) {
+        setSelectedBuiltinKey(target.page_key);
+        setBuiltinForm({
+          url_slug: target.url_slug || '',
+          seo_title: target.seo_title || '',
+          meta_description: target.meta_description || '',
+          canonical_url: target.canonical_url || '',
+        });
+      }
+    } catch (err) {
+      showFlash('error', err?.response?.data?.message || 'Failed to load non-SEO page settings.');
+    } finally {
+      setBuiltinLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'builtin-pages' && builtinPages.length === 0) {
+      loadBuiltinPages();
+    }
+  }, [activeTab]);
+
+  const handleSelectBuiltinPage = (key) => {
+    setSelectedBuiltinKey(key);
+    const target = builtinPages.find((p) => p.page_key === key);
+    if (target) {
+      setBuiltinForm({
+        url_slug: target.url_slug || '',
+        seo_title: target.seo_title || '',
+        meta_description: target.meta_description || '',
+        canonical_url: target.canonical_url || '',
+      });
+    }
+  };
+
+  const handleSaveBuiltinPage = async (e) => {
+    e.preventDefault();
+    if (!selectedBuiltinKey) return;
+    setSavingBuiltin(true);
+    try {
+      const res = await adminSavePageSeo(selectedBuiltinKey, builtinForm);
+      const updated = res?.data;
+      if (updated) {
+        setBuiltinPages((prev) =>
+          prev.map((p) => (p.page_key === updated.page_key ? updated : p)),
+        );
+        setBuiltinForm({
+          url_slug: updated.url_slug || '',
+          seo_title: updated.seo_title || '',
+          meta_description: updated.meta_description || '',
+          canonical_url: updated.canonical_url || '',
+        });
+      }
+      showFlash('success', 'Non-SEO page metadata saved.');
+    } catch (err) {
+      showFlash('error', err?.response?.data?.message || 'Failed to save page metadata.');
+    } finally {
+      setSavingBuiltin(false);
+    }
+  };
 
   const showFlash = (type, message) => {
     setFlash({ type, message });
@@ -638,6 +721,233 @@ export default function AdminSeoManagement() {
           + Create SEO Page
         </button>
       </div>
+
+      {/* Mode Switcher Tabs */}
+      <div
+        style={{
+          display: 'flex',
+          gap: '0.65rem',
+          marginBottom: '1.25rem',
+          flexWrap: 'wrap',
+        }}
+      >
+        <button
+          type="button"
+          className={`btn btn-sm ${activeTab === 'seo-pages' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => setActiveTab('seo-pages')}
+        >
+          SEO Landing Pages
+        </button>
+        <button
+          type="button"
+          className={`btn btn-sm ${activeTab === 'builtin-pages' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => setActiveTab('builtin-pages')}
+        >
+          Non-SEO Pages (Slug, Meta &amp; Canonical)
+        </button>
+      </div>
+
+      {activeTab === 'builtin-pages' ? (
+        <>
+          {flash && (
+            <div className={`flash-alert ${flash.type}`}>
+              <span>
+                <strong>{flash.type === 'success' ? '✓ Success:' : '⚠ Error:'}</strong> {flash.message}
+              </span>
+              <button type="button" className="flash-close-btn" onClick={() => setFlash(null)}>
+                &times;
+              </button>
+            </div>
+          )}
+
+          <div className="admin-card" style={{ padding: '1.5rem' }}>
+            <div style={{ marginBottom: '1.25rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+              <div>
+                <h2 style={{ margin: '0 0 0.35rem', fontSize: '1.15rem' }}>
+                  Non-SEO &amp; Service Pages Metadata
+                </h2>
+                <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                  Edit the URL slug, meta description, and canonical tag for built-in and service pages.
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <select
+                  className="form-control"
+                  style={{ width: 'auto', minWidth: '170px' }}
+                  value={builtinFilter}
+                  onChange={(e) => setBuiltinFilter(e.target.value)}
+                >
+                  <option value="all">All Pages ({builtinPages.length})</option>
+                  <option value="standard">Standard Pages</option>
+                  <option value="cyber-service">Cyber Services</option>
+                  <option value="investigation-service">Investigation Services</option>
+                </select>
+                <input
+                  type="text"
+                  className="form-control"
+                  style={{ width: '210px' }}
+                  placeholder="Search page or slug..."
+                  value={builtinSearch}
+                  onChange={(e) => setBuiltinSearch(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {builtinLoading ? (
+              <p style={{ color: 'var(--text-secondary)' }}>Loading pages...</p>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 310px) 1fr', gap: '1.5rem', alignItems: 'start' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', maxHeight: '540px', overflowY: 'auto', paddingRight: '0.25rem' }}>
+                  {builtinPages
+                    .filter((p) => builtinFilter === 'all' || p.page_type === builtinFilter)
+                    .filter((p) => {
+                      const q = builtinSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        String(p.page_name || '').toLowerCase().includes(q) ||
+                        String(p.route_path || '').toLowerCase().includes(q)
+                      );
+                    })
+                    .map((p) => {
+                      const active = p.page_key === selectedBuiltinKey;
+                      const typeLabel =
+                        p.page_type === 'cyber-service'
+                          ? 'Cyber Service'
+                          : p.page_type === 'investigation-service'
+                            ? 'Investigation Service'
+                            : 'Standard Page';
+                      return (
+                        <button
+                          key={p.page_key}
+                          type="button"
+                          onClick={() => handleSelectBuiltinPage(p.page_key)}
+                          style={{
+                            textAlign: 'left',
+                            padding: '0.7rem 0.9rem',
+                            borderRadius: '10px',
+                            border: active
+                              ? '1px solid rgba(158, 62, 255, 0.7)'
+                              : '1px solid rgba(255, 255, 255, 0.08)',
+                            background: active
+                              ? 'rgba(158, 62, 255, 0.16)'
+                              : 'rgba(255, 255, 255, 0.02)',
+                            color: '#fff',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+                            <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{p.page_name}</span>
+                            <span style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: '999px', background: 'rgba(167, 139, 250, 0.16)', color: '#c4b5fd', whiteSpace: 'nowrap' }}>
+                              {typeLabel}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '0.76rem', color: '#a78bfa', marginTop: '0.2rem', wordBreak: 'break-all' }}>
+                            {p.route_path}
+                          </div>
+                        </button>
+                      );
+                    })}
+                </div>
+
+                {(() => {
+                  const selectedPage = builtinPages.find((p) => p.page_key === selectedBuiltinKey);
+                  if (!selectedPage) return null;
+                  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://cyberkovai.com';
+                  const previewSlug = String(builtinForm.url_slug || '').replace(/^\/+|\/+$/g, '');
+                  const previewPath = previewSlug ? `/${previewSlug}` : selectedPage.default_route;
+
+                  return (
+                    <form onSubmit={handleSaveBuiltinPage} style={{ display: 'grid', gap: '1rem' }}>
+                      <div className="form-group" style={{ marginBottom: 0 }}>
+                        <label className="form-label">URL Slug</label>
+                        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={builtinForm.url_slug}
+                            placeholder={selectedPage.default_slug || '(root /)'}
+                            onChange={(e) =>
+                              setBuiltinForm((prev) => ({ ...prev, url_slug: e.target.value }))
+                            }
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{ whiteSpace: 'nowrap' }}
+                            onClick={() =>
+                              setBuiltinForm((prev) => ({
+                                ...prev,
+                                url_slug: selectedPage.default_slug || '',
+                              }))
+                            }
+                          >
+                            Reset Default
+                          </button>
+                        </div>
+                        <small style={{ color: 'var(--text-secondary)', display: 'block', marginTop: '0.35rem' }}>
+                          Live URL: <strong style={{ color: '#c4b5fd' }}>{origin}{previewPath}</strong> (default route{' '}
+                          <code>{selectedPage.default_route}</code> also remains active)
+                        </small>
+                      </div>
+
+                      <div className="form-group" style={{ marginBottom: 0 }}>
+                        <label className="form-label">SEO Title (optional)</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={builtinForm.seo_title}
+                          placeholder={selectedPage.page_name}
+                          onChange={(e) =>
+                            setBuiltinForm((prev) => ({ ...prev, seo_title: e.target.value }))
+                          }
+                        />
+                      </div>
+
+                      <div className="form-group" style={{ marginBottom: 0 }}>
+                        <label className="form-label">
+                          Meta Description{' '}
+                          <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>
+                            ({(builtinForm.meta_description || '').length} chars)
+                          </span>
+                        </label>
+                        <textarea
+                          className="form-control"
+                          rows={3}
+                          value={builtinForm.meta_description}
+                          placeholder="Enter meta description (recommended 120–160 characters)"
+                          onChange={(e) =>
+                            setBuiltinForm((prev) => ({ ...prev, meta_description: e.target.value }))
+                          }
+                        />
+                      </div>
+
+                      <div className="form-group" style={{ marginBottom: 0 }}>
+                        <label className="form-label">Canonical Tag URL</label>
+                        <input
+                          type="url"
+                          className="form-control"
+                          value={builtinForm.canonical_url}
+                          placeholder={`${origin}${previewPath}`}
+                          onChange={(e) =>
+                            setBuiltinForm((prev) => ({ ...prev, canonical_url: e.target.value }))
+                          }
+                        />
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+                        <button type="submit" className="btn btn-primary" disabled={savingBuiltin}>
+                          {savingBuiltin ? 'Saving...' : 'Save Page Metadata'}
+                        </button>
+                      </div>
+                    </form>
+                  );
+                })()}
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
 
       {/* Active Page Action Bar */}
       {currentPage && (
@@ -1855,6 +2165,8 @@ export default function AdminSeoManagement() {
           </div>
         </div>,
         document.body
+      )}
+        </>
       )}
     </AdminLayout>
   );

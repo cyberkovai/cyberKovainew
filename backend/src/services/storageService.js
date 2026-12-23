@@ -2870,7 +2870,10 @@ export const storageService = {
 
   async getSeoPages(includeDrafts = false) {
     const map = await this._loadAllSeoRecords();
-    const list = Object.values(map);
+    const list = Object.values(map).filter((rec) => {
+      const k = String(rec.page_key || '');
+      return !k.startsWith('builtin:') && !k.startsWith('service:');
+    });
     if (includeDrafts) {
       return list;
     }
@@ -2887,6 +2890,8 @@ export const storageService = {
   },
 
   async getSeoPage(pageKey, mode = 'published') {
+    const rawKey = String(pageKey || '');
+    if (rawKey.startsWith('builtin:') || rawKey.startsWith('service:')) return null;
     const map = await this._loadAllSeoRecords();
     const cleanKey = slugifySeoKey(pageKey) || pageKey;
     const rec = map[pageKey] || map[cleanKey];
@@ -3143,6 +3148,264 @@ export const storageService = {
     } catch (e) { }
 
     return Array.from(byUrl.values());
+  },
+
+  getBuiltinPageDefaults() {
+    return [
+      {
+        page_key: 'portal',
+        page_name: 'Home / Portal Page',
+        default_slug: '',
+        default_route: '/',
+        seo_title: 'Cyber Kovai | Verified Facts, Confident Decisions',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'cyber-security',
+        page_name: 'Cyber Security',
+        default_slug: 'cyber-security',
+        default_route: '/cyber-security',
+        seo_title: 'Cyber Security Services | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'forensics',
+        page_name: 'Digital Forensics & Investigation',
+        default_slug: 'cyber-intelligence',
+        default_route: '/cyber-intelligence',
+        seo_title: 'Digital Forensics & Cyber Investigations | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'about',
+        page_name: 'About Us',
+        default_slug: 'about',
+        default_route: '/about',
+        seo_title: 'About Us | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'team',
+        page_name: 'Our Team',
+        default_slug: 'team',
+        default_route: '/team',
+        seo_title: 'Our Team | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'contact',
+        page_name: 'Contact Us',
+        default_slug: 'contact',
+        default_route: '/contact',
+        seo_title: 'Contact Us | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'cyber-investigation-hub',
+        page_name: 'Cyber & Investigation Hub',
+        default_slug: 'cyber-investigation-hub',
+        default_route: '/cyber-investigation-hub',
+        seo_title: 'Cyber & Investigation Hub | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'privacy-policy',
+        page_name: 'Privacy Policy',
+        default_slug: 'privacy-policy',
+        default_route: '/privacy-policy',
+        seo_title: 'Privacy Policy | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'terms-conditions',
+        page_name: 'Terms & Conditions',
+        default_slug: 'terms-conditions',
+        default_route: '/terms-conditions',
+        seo_title: 'Terms & Conditions | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+      {
+        page_key: 'security-disclosure',
+        page_name: 'Security Disclosure',
+        default_slug: 'security-disclosure',
+        default_route: '/security-disclosure',
+        seo_title: 'Security Disclosure | Cyber Kovai',
+        meta_description: '',
+        canonical_url: '',
+      },
+    ];
+  },
+
+  async getBuiltinPagesSeo() {
+    const defaults = this.getBuiltinPageDefaults().map((d) => ({ ...d, page_type: 'standard' }));
+
+    const [cyberMap, invList, map] = await Promise.all([
+      this.getCyberServices(true).catch(() => ({})),
+      this.getInvestigationServices(true).catch(() => []),
+      this._loadAllSeoRecords(),
+    ]);
+
+    const seenServiceKeys = new Set();
+    const serviceDefs = [];
+
+    if (cyberMap && typeof cyberMap === 'object') {
+      for (const svc of Object.values(cyberMap)) {
+        if (!svc?.slug) continue;
+        const key = `service:${svc.slug}`;
+        if (seenServiceKeys.has(key)) continue;
+        seenServiceKeys.add(key);
+        serviceDefs.push({
+          page_key: key,
+          page_type: 'cyber-service',
+          service_slug: svc.slug,
+          page_name: svc.title || svc.slug,
+          default_slug: `services/${svc.slug}`,
+          default_route: `/services/${svc.slug}`,
+          seo_title: `${svc.title || svc.slug} | Cyber Kovai`,
+          meta_description: svc.short_desc || svc.tagline || '',
+          canonical_url: '',
+        });
+      }
+    }
+
+    if (Array.isArray(invList)) {
+      for (const svc of invList) {
+        if (!svc?.slug) continue;
+        const key = `service:${svc.slug}`;
+        if (seenServiceKeys.has(key)) continue;
+        seenServiceKeys.add(key);
+        serviceDefs.push({
+          page_key: key,
+          page_type: 'investigation-service',
+          service_slug: svc.slug,
+          page_name: svc.title || svc.slug,
+          default_slug: `services/${svc.slug}`,
+          default_route: `/services/${svc.slug}`,
+          seo_title: `${svc.title || svc.slug} | Cyber Kovai`,
+          meta_description: svc.short_desc || svc.description || svc.tagline || '',
+          canonical_url: '',
+        });
+      }
+    }
+
+    const allDefs = [...defaults, ...serviceDefs];
+
+    return allDefs.map((def) => {
+      const storageKey = def.page_key.startsWith('service:') ? def.page_key : `builtin:${def.page_key}`;
+      const stored = map[storageKey];
+      const seo = stored?.published_seo || stored?.draft_seo || {};
+      const customSlug = typeof seo.url_slug === 'string'
+        ? seo.url_slug.replace(/^\/+|\/+$/g, '')
+        : def.default_slug;
+      const routePath = customSlug ? `/${customSlug}` : def.default_route;
+      return {
+        page_key: def.page_key,
+        page_type: def.page_type,
+        service_slug: def.service_slug || null,
+        page_name: def.page_name,
+        default_slug: def.default_slug,
+        default_route: def.default_route,
+        url_slug: customSlug,
+        route_path: routePath,
+        seo_title: seo.seo_title !== undefined ? seo.seo_title : def.seo_title,
+        meta_description: seo.meta_description !== undefined ? seo.meta_description : def.meta_description,
+        canonical_url: seo.canonical_url !== undefined ? seo.canonical_url : def.canonical_url,
+        updated_at: stored?.updated_at || null,
+      };
+    });
+  },
+
+  async saveBuiltinPageSeo(pageKey, payload = {}) {
+    let def = this.getBuiltinPageDefaults().find((d) => d.page_key === pageKey);
+    let pageType = 'standard';
+    let serviceSlug = null;
+
+    if (!def && String(pageKey || '').startsWith('service:')) {
+      const svcSlug = String(pageKey).slice('service:'.length);
+      const [cyberMap, invList] = await Promise.all([
+        this.getCyberServices(true).catch(() => ({})),
+        this.getInvestigationServices(true).catch(() => []),
+      ]);
+      const cyberSvc = cyberMap?.[svcSlug];
+      const invSvc = Array.isArray(invList) ? invList.find((s) => s.slug === svcSlug) : null;
+      const svc = cyberSvc || invSvc;
+      if (svc) {
+        pageType = cyberSvc ? 'cyber-service' : 'investigation-service';
+        serviceSlug = svc.slug;
+        def = {
+          page_key: `service:${svc.slug}`,
+          page_name: svc.title || svc.slug,
+          default_slug: `services/${svc.slug}`,
+          default_route: `/services/${svc.slug}`,
+          seo_title: `${svc.title || svc.slug} | Cyber Kovai`,
+          meta_description: svc.short_desc || svc.description || svc.tagline || '',
+          canonical_url: '',
+        };
+      }
+    }
+
+    if (!def) return null;
+
+    const rawSlug = payload.url_slug !== undefined ? String(payload.url_slug) : def.default_slug;
+    const cleanSlug = rawSlug
+      .trim()
+      .replace(/^\/+|\/+$/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/[^\w/-]+/g, '')
+      .toLowerCase();
+
+    const finalSlug = def.page_key === 'portal' && cleanSlug === '' ? '' : (cleanSlug || def.default_slug);
+    const routePath = finalSlug ? `/${finalSlug}` : def.default_route;
+
+    const seoObj = {
+      url_slug: finalSlug,
+      seo_title: payload.seo_title !== undefined ? String(payload.seo_title) : def.seo_title,
+      meta_description: payload.meta_description !== undefined ? String(payload.meta_description) : '',
+      canonical_url: payload.canonical_url !== undefined ? String(payload.canonical_url).trim() : '',
+    };
+
+    const now = new Date().toISOString();
+    const storageKey = def.page_key.startsWith('service:') ? def.page_key : `builtin:${def.page_key}`;
+    const existing = (await this._loadAllSeoRecords())[storageKey];
+
+    const record = {
+      page_key: storageKey,
+      page_name: def.page_name,
+      route_path: routePath,
+      draft_seo: seoObj,
+      published_seo: seoObj,
+      draft_blocks: existing?.draft_blocks || {},
+      published_blocks: existing?.published_blocks || {},
+      status: 'published',
+      has_unpublished_changes: false,
+      published_at: existing?.published_at || now,
+      created_at: existing?.created_at || now,
+      updated_at: now,
+    };
+
+    await this._persistSeoRecord(storageKey, record);
+
+    return {
+      page_key: def.page_key,
+      page_type: pageType,
+      service_slug: serviceSlug,
+      page_name: def.page_name,
+      default_slug: def.default_slug,
+      default_route: def.default_route,
+      url_slug: finalSlug,
+      route_path: routePath,
+      ...seoObj,
+      updated_at: now,
+    };
   },
 };
 

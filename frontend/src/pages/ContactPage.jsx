@@ -7,8 +7,10 @@ import { getSettings, getSections, getCyberServices, getInvestigationServices } 
 import { useTrack } from '../context/TrackContext';
 import { isSectionVisible } from '../utils/sections';
 import DynamicPageBlocks from '../components/DynamicPageBlocks';
+import { usePageSeo } from '../context/PageSeoContext';
 
 export default function ContactPage() {
+  usePageSeo('contact');
   const [settings, setSettings] = useState({});
   const [sections, setSections] = useState({});
   const [cyberServices, setCyberServices] = useState([]);

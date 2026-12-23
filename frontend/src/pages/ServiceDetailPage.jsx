@@ -13,6 +13,7 @@ import {
   getInvestigationServices,
 } from '../api/client';
 import { useTrack } from '../context/TrackContext';
+import { usePageSeo, usePageSeoContext } from '../context/PageSeoContext';
 import { getAssetUrl } from '../utils/assets';
 import { isSectionVisible } from '../utils/sections';
 
@@ -58,9 +59,19 @@ function normalizeServiceData(res, targetSlug) {
   };
 }
 
-export default function ServiceDetailPage() {
+export default function ServiceDetailPage({ overrideSlug = null }) {
   const { slug } = useParams();
-  const cleanSlug = (slug || '').replace(/\.php$/, '');
+  const cleanSlug = (overrideSlug || slug || '').replace(/\.php$/, '');
+  const { loaded: pageSeoLoaded, findBuiltinPageBySlug } = usePageSeoContext();
+  const matchedServiceSeo = !overrideSlug
+    ? (findBuiltinPageBySlug(`services/${cleanSlug}`) || findBuiltinPageBySlug(cleanSlug))
+    : null;
+  const resolvedSlug =
+    overrideSlug ||
+    (matchedServiceSeo?.page_key?.startsWith('service:')
+      ? (matchedServiceSeo.service_slug || matchedServiceSeo.page_key.slice('service:'.length))
+      : cleanSlug);
+  usePageSeo(resolvedSlug ? `service:${resolvedSlug}` : null);
   const { activeTrack } = useTrack();
 
   const [settings, setSettings] = useState({});
@@ -86,6 +97,7 @@ export default function ServiceDetailPage() {
   const [trackServices, setTrackServices] = useState([]);
 
   useEffect(() => {
+    if (!overrideSlug && !pageSeoLoaded) return;
     let cancelled = false;
     setLoading(true);
     setOpenFaq(null);
@@ -93,10 +105,10 @@ export default function ServiceDetailPage() {
     getSettings().then((s) => !cancelled && s && setSettings(s)).catch(() => { });
     getSections().then((s) => !cancelled && s && setSections(s)).catch(() => { });
 
-    getFullService(cleanSlug)
+    getFullService(resolvedSlug)
       .then((res) => {
         if (cancelled) return;
-        const normalized = normalizeServiceData(res, cleanSlug);
+        const normalized = normalizeServiceData(res, resolvedSlug);
         if (normalized) {
           setData(normalized);
           setForm((prev) => ({ ...prev, service: normalized.service.title }));
@@ -131,7 +143,7 @@ export default function ServiceDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [cleanSlug, activeTrack]);
+  }, [resolvedSlug, overrideSlug, pageSeoLoaded, activeTrack]);
 
   // Match PHP: a freshly loaded service page starts at the top.
   useEffect(() => {
