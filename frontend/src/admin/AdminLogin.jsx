@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { adminLogin } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { getAssetUrl } from '../utils/assets';
+import RecaptchaField from '../components/RecaptchaField';
 
 export default function AdminLogin() {
-  const [username, setUsername] = useState('Kovaicyber@gmail.com');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [recaptchaToken, setRecaptchaToken] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const recaptchaRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
@@ -22,10 +25,18 @@ export default function AdminLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const token = recaptchaToken || recaptchaRef.current?.getResponse?.() || '';
+    const widgetActive = recaptchaRef.current?.getWidgetId?.() !== null && recaptchaRef.current?.getWidgetId?.() !== undefined;
+    if (widgetActive && !token) {
+      setError('Please complete the reCAPTCHA verification.');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const res = await adminLogin({ username, password });
+      const res = await adminLogin({ username, password, recaptchaToken: token });
       if (res && res.requires_2fa) {
         // Redirect to 2FA challenge page
         sessionStorage.setItem('ck_2fa_challenge_token', res.challenge_token);
@@ -37,9 +48,13 @@ export default function AdminLogin() {
         navigate(targetRedirect, { replace: true });
       } else {
         setError(res?.message || 'Invalid username or password.');
+        recaptchaRef.current?.reset?.();
+        setRecaptchaToken('');
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check credentials.');
+      recaptchaRef.current?.reset?.();
+      setRecaptchaToken('');
     } finally {
       setLoading(false);
     }
@@ -62,7 +77,7 @@ export default function AdminLogin() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} autoComplete="off">
           <div className="form-group" style={{ marginBottom: '1.25rem' }}>
             <label className="form-label" style={{ display: 'block', fontSize: '0.85rem', color: '#f7f5ff', marginBottom: '0.5rem', fontWeight: 500 }}>
               Administrator Username / Email
@@ -72,7 +87,8 @@ export default function AdminLogin() {
               className="form-control"
               required
               autoFocus
-              placeholder="admin@cyberkovai.com"
+              autoComplete="off"
+              placeholder="Enter admin username or email"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               style={{ width: '100%', padding: '0.85rem 1rem', borderRadius: '10px', background: 'rgba(5, 5, 17, 0.8)', border: '1px solid rgba(139, 32, 255, 0.3)', color: '#fff', fontFamily: 'inherit' }}
@@ -93,6 +109,13 @@ export default function AdminLogin() {
               style={{ width: '100%', padding: '0.85rem 1rem', borderRadius: '10px', background: 'rgba(5, 5, 17, 0.8)', border: '1px solid rgba(139, 32, 255, 0.3)', color: '#fff', fontFamily: 'inherit' }}
             />
           </div>
+
+          <RecaptchaField
+            ref={recaptchaRef}
+            onChange={(token) => setRecaptchaToken(token)}
+            onExpired={() => setRecaptchaToken('')}
+            style={{ justifyContent: 'center', margin: '0 0 1.5rem' }}
+          />
 
           <button
             type="submit"

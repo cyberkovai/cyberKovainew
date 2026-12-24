@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import axios from 'axios';
 import { storageService } from '../services/storageService.js';
 import { twoFactorService } from '../services/twoFactorService.js';
 
@@ -26,6 +27,34 @@ export const authController = {
 
       if (!username || !password) {
         return res.status(400).json({ success: false, message: 'Username and password are required.' });
+      }
+
+      const enableRecaptcha = String(process.env.ENABLE_RECAPTCHA).toLowerCase() === 'true';
+      const recaptchaSecret = process.env.RECAPTCHA_SECRET_KEY;
+      const recaptchaToken = req.body.recaptchaToken || req.body['g-recaptcha-response'];
+
+      if (enableRecaptcha && recaptchaSecret) {
+        if (!recaptchaToken) {
+          return res.status(400).json({ success: false, message: 'Please complete the reCAPTCHA verification.' });
+        }
+        try {
+          const verifyRes = await axios.post(
+            'https://www.google.com/recaptcha/api/siteverify',
+            new URLSearchParams({
+              secret: recaptchaSecret,
+              response: recaptchaToken,
+              remoteip: clientIp || '',
+            }).toString(),
+            { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+          );
+          if (!verifyRes.data || !verifyRes.data.success) {
+            await storageService.addAuditLog(username.trim(), 'login_failed', { reason: 'reCAPTCHA failed' }, clientIp, userAgent);
+            return res.status(400).json({ success: false, message: 'reCAPTCHA verification failed. Please try again.' });
+          }
+        } catch (err) {
+          console.error('Admin login reCAPTCHA error:', err.message);
+          return res.status(502).json({ success: false, message: 'reCAPTCHA verification error. Please try again.' });
+        }
       }
 
       const admin = await storageService.getAdmin(username.trim());
