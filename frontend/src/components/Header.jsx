@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTrack } from '../context/TrackContext';
+import { usePageSeoContext } from '../context/PageSeoContext';
 import { getInvestigationServices, getCyberServices } from '../api/client';
 import { getAssetUrl } from '../utils/assets';
 
@@ -55,6 +56,7 @@ const DEFAULT_CYBER_MENU = {
 
 export default function Header({ settings = {}, forceTrack = null }) {
   const { activeTrack: contextTrack } = useTrack();
+  const { getPagePath, getServicePath } = usePageSeoContext();
   const activeTrack = forceTrack || contextTrack;
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -175,11 +177,17 @@ export default function Header({ settings = {}, forceTrack = null }) {
   }, [location]);
 
   // URLs depending on track
-  const homeUrl = activeTrack === 'cyber' ? '/cyber-security?section=cyber' : '/cyber-intelligence?section=forensics';
-  const servicesUrl = activeTrack === 'cyber' ? '/cyber-security?section=cyber#services' : '/cyber-intelligence?section=forensics#ci-services';
-  const aboutUrl = `/about?section=${activeTrack}`;
-  const teamUrl = `/team?section=${activeTrack}`;
-  const contactUrl = `/contact?section=${activeTrack}`;
+  const cyberPath = getPagePath('cyber-security', '/cyber-security');
+  const forensicsPath = getPagePath('forensics', '/cyber-intelligence');
+  const aboutPath = getPagePath('about', '/about');
+  const teamPath = getPagePath('team', '/team');
+  const contactPath = getPagePath('contact', '/contact');
+
+  const homeUrl = activeTrack === 'cyber' ? `${cyberPath}?section=cyber` : `${forensicsPath}?section=forensics`;
+  const servicesUrl = activeTrack === 'cyber' ? `${cyberPath}?section=cyber#services` : `${forensicsPath}?section=forensics#ci-services`;
+  const aboutUrl = `${aboutPath}?section=${activeTrack}`;
+  const teamUrl = `${teamPath}?section=${activeTrack}`;
+  const contactUrl = `${contactPath}?section=${activeTrack}`;
 
   const isHomeActive = location.pathname === '/' ||
     (activeTrack === 'cyber' && (location.pathname.includes('cyber-security') || location.pathname.includes('cybersecurity'))) ||
@@ -266,7 +274,7 @@ export default function Header({ settings = {}, forceTrack = null }) {
                         <ul className="mega-links-list">
                           {col.services.map((svc) => (
                             <li key={svc.slug} className="submodule-item">
-                              <Link to={`/services/${svc.slug}`} onClick={closeDropdowns}>{svc.title}</Link>
+                              <Link to={getServicePath(svc.slug)} onClick={closeDropdowns}>{svc.title}</Link>
                             </li>
                           ))}
                         </ul>
@@ -299,7 +307,7 @@ export default function Header({ settings = {}, forceTrack = null }) {
                   {forensicsNavServices.length > 0 ? (
                     forensicsNavServices.map((svc) => (
                       <li key={svc.slug || svc.id} className="submodule-item">
-                        <Link to={`/services/${svc.slug}?section=forensics`} onClick={closeDropdowns}>{svc.title}</Link>
+                        <Link to={getServicePath(svc.slug, '?section=forensics')} onClick={closeDropdowns}>{svc.title}</Link>
                       </li>
                     ))
                   ) : (

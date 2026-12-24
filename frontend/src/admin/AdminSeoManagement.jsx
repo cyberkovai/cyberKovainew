@@ -15,6 +15,7 @@ import {
 } from '../api/client';
 import { evaluateSeoScore, formatBytes } from '../utils/seoScore';
 import { getAssetUrl } from '../utils/assets';
+import { usePageSeoContext } from '../context/PageSeoContext';
 
 const TOC_SECTIONS = [
   { id: 'sec-seo-settings', num: '1', label: 'SEO Page Settings' },
@@ -347,6 +348,7 @@ function MediaUploadBox({ label, imageUrl, imageMeta, pageKey, onUploaded, onRem
 }
 
 export default function AdminSeoManagement() {
+  const { refreshPageSeo } = usePageSeoContext();
   const [pages, setPages] = useState([]);
   const [selectedKey, setSelectedKey] = useState('');
   const [pageName, setPageName] = useState('');
@@ -440,6 +442,7 @@ export default function AdminSeoManagement() {
           canonical_url: updated.canonical_url || '',
         });
       }
+      await refreshPageSeo();
       showFlash('success', 'Non-SEO page metadata saved.');
     } catch (err) {
       showFlash('error', err?.response?.data?.message || 'Failed to save page metadata.');

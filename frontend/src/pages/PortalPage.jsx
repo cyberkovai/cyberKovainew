@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTrack } from '../context/TrackContext';
-import { usePageSeo } from '../context/PageSeoContext';
+import { usePageSeo, usePageSeoContext } from '../context/PageSeoContext';
 import { getAssetUrl } from '../utils/assets';
 
 export default function PortalPage() {
   usePageSeo('portal');
+  const { getPagePath } = usePageSeoContext();
+  const forensicsUrl = `${getPagePath('forensics', '/cyber-intelligence')}?section=forensics`;
+  const cyberUrl = `${getPagePath('cyber-security', '/cyber-security')}?section=cyber`;
   const { activeTrack, switchTrack } = useTrack();
   const [activeCard, setActiveCard] = useState(activeTrack || 'forensics');
   const navigate = useNavigate();
@@ -37,7 +40,7 @@ export default function PortalPage() {
             role="region"
             aria-label="Digital Investigation and Forensics Services"
             onMouseEnter={() => setActiveCard('forensics')}
-            onClick={() => handleSelectTrack('forensics', '/cyber-intelligence?section=forensics')}
+            onClick={() => handleSelectTrack('forensics', forensicsUrl)}
           >
             {/* Background Visual & Warm Monochrome Overlay */}
             <div className="split-card-bg">
@@ -81,7 +84,7 @@ export default function PortalPage() {
                   aria-label="Explore Investigation Services"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleSelectTrack('forensics', '/cyber-intelligence?section=forensics');
+                    handleSelectTrack('forensics', forensicsUrl);
                   }}
                 >
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -94,7 +97,7 @@ export default function PortalPage() {
                   className="split-cta-label split-cta-label-warm"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleSelectTrack('forensics', '/cyber-intelligence?section=forensics');
+                    handleSelectTrack('forensics', forensicsUrl);
                   }}
                 >
                   Explore Investigation Services <span>➔</span>
@@ -112,7 +115,7 @@ export default function PortalPage() {
             role="region"
             aria-label="Cyber Security Services"
             onMouseEnter={() => setActiveCard('cyber')}
-            onClick={() => handleSelectTrack('cyber', '/cyber-security?section=cyber')}
+            onClick={() => handleSelectTrack('cyber', cyberUrl)}
           >
             {/* Background Visual & Overlay */}
             <div className="split-card-bg">
@@ -156,7 +159,7 @@ export default function PortalPage() {
                   aria-label="Explore Cyber Security"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleSelectTrack('cyber', '/cyber-security?section=cyber');
+                    handleSelectTrack('cyber', cyberUrl);
                   }}
                 >
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -169,7 +172,7 @@ export default function PortalPage() {
                   className="split-cta-label"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleSelectTrack('cyber', '/cyber-security?section=cyber');
+                    handleSelectTrack('cyber', cyberUrl);
                   }}
                 >
                   Explore Cyber Security <span>➔</span>

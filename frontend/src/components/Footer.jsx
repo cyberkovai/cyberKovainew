@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTrack } from '../context/TrackContext';
+import { usePageSeoContext } from '../context/PageSeoContext';
 import { getInvestigationServices, getCyberServices, getSections } from '../api/client';
 import { getAssetUrl } from '../utils/assets';
 import { isSectionVisible } from '../utils/sections';
 
 export default function Footer({ settings = {}, sections: propSections }) {
   const { activeTrack } = useTrack();
+  const { getPagePath, getServicePath } = usePageSeoContext();
   const [forensicsServices, setForensicsServices] = useState([]);
   const [cyberServices, setCyberServices] = useState([]);
   const [sections, setSections] = useState(propSections || {});
@@ -52,11 +54,21 @@ export default function Footer({ settings = {}, sections: propSections }) {
   const showTeam = (settings.show_team !== false && settings.show_team !== 0 && settings.show_team !== '0') && isSectionVisible(sections, 'show_team');
   const showTestimonials = (settings.show_testimonials !== false && settings.show_testimonials !== 0 && settings.show_testimonials !== '0') && isSectionVisible(sections, 'show_testimonials');
 
-  const homeUrl = activeTrack === 'cyber' ? '/cyber-security?section=cyber' : '/cyber-intelligence?section=forensics';
-  const aboutUrl = `/about?section=${activeTrack}`;
-  const teamUrl = `/team?section=${activeTrack}`;
-  const contactUrl = `/contact?section=${activeTrack}`;
-  const servicesUrl = activeTrack === 'cyber' ? '/cyber-security?section=cyber#services' : '/cyber-intelligence?section=forensics#ci-services';
+  const cyberPath = getPagePath('cyber-security', '/cyber-security');
+  const forensicsPath = getPagePath('forensics', '/cyber-intelligence');
+  const aboutPath = getPagePath('about', '/about');
+  const teamPath = getPagePath('team', '/team');
+  const contactPath = getPagePath('contact', '/contact');
+  const hubPath = getPagePath('cyber-investigation-hub', '/cyber-investigation-hub');
+  const privacyPath = getPagePath('privacy-policy', '/privacy-policy');
+  const termsPath = getPagePath('terms-conditions', '/terms-conditions');
+  const disclosurePath = getPagePath('security-disclosure', '/security-disclosure');
+
+  const homeUrl = activeTrack === 'cyber' ? `${cyberPath}?section=cyber` : `${forensicsPath}?section=forensics`;
+  const aboutUrl = `${aboutPath}?section=${activeTrack}`;
+  const teamUrl = `${teamPath}?section=${activeTrack}`;
+  const contactUrl = `${contactPath}?section=${activeTrack}`;
+  const servicesUrl = activeTrack === 'cyber' ? `${cyberPath}?section=cyber#services` : `${forensicsPath}?section=forensics#ci-services`;
 
   return (
     <footer className="footer">
@@ -94,7 +106,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
               <a href="#ci-services">Services</a>
               {showTestimonials && <a href="#ci-testimonials">Testimonials</a>}
               <Link to={contactUrl}>Contact Us</Link>
-              <Link to={`/cyber-investigation-hub?section=${activeTrack}`}>Cyber &amp; Investigation Hub</Link>
+              <Link to={`${hubPath}?section=${activeTrack}`}>Cyber &amp; Investigation Hub</Link>
             </div>
 
             {/* Forensics Services Column */}
@@ -104,7 +116,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
                 forensicsServices.map((svc) => (
                   <Link
                     key={svc.slug || svc.id}
-                    to={`/services/${svc.slug}?section=forensics`}
+                    to={getServicePath(svc.slug, '?section=forensics')}
                     className="footer-service-link"
                   >
                     {svc.footer_name || svc.short || svc.title}
@@ -146,11 +158,11 @@ export default function Footer({ settings = {}, sections: propSections }) {
               <Link to={homeUrl}>Home</Link>
               <Link to={aboutUrl}>About Us</Link>
               {showTeam && <Link to={teamUrl}>Our Team</Link>}
-              <Link to="/cyber-security?section=cyber">Cyber Security</Link>
-              <Link to="/cyber-intelligence?section=forensics">Digital Forensics</Link>
+              <Link to={`${cyberPath}?section=cyber`}>Cyber Security</Link>
+              <Link to={`${forensicsPath}?section=forensics`}>Digital Forensics</Link>
               <a href="#services">Services</a>
               <Link to={contactUrl}>Contact &amp; Consultation</Link>
-              <Link to={`/cyber-investigation-hub?section=${activeTrack}`}>Cyber &amp; Investigation Hub</Link>
+              <Link to={`${hubPath}?section=${activeTrack}`}>Cyber &amp; Investigation Hub</Link>
             </div>
 
             {/* App & Network Sec Column */}
@@ -160,7 +172,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
                 cyberServices
                   .filter(s => s.category === 'application-security' || s.category === 'network-security')
                   .map(svc => (
-                    <Link key={svc.slug} to={`/services/${svc.slug}`} className="footer-service-link">
+                    <Link key={svc.slug} to={getServicePath(svc.slug)} className="footer-service-link">
                       {svc.title}
                     </Link>
                   ))
@@ -184,7 +196,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
                 cyberServices
                   .filter(s => s.category === 'cloud-security' || s.category === 'enterprise-security' || (s.category !== 'application-security' && s.category !== 'network-security'))
                   .map(svc => (
-                    <Link key={svc.slug} to={`/services/${svc.slug}`} className="footer-service-link">
+                    <Link key={svc.slug} to={getServicePath(svc.slug)} className="footer-service-link">
                       {svc.title}
                     </Link>
                   ))
@@ -229,11 +241,11 @@ export default function Footer({ settings = {}, sections: propSections }) {
       <div className="footer-bottom">
         <p>© {new Date().getFullYear()} {siteName}. All Rights Reserved.</p>
         <div className="footer-legal-links" role="navigation" aria-label="Legal policies">
-          <Link to="/privacy-policy" title="Privacy Policy">Privacy Policy</Link>
+          <Link to={privacyPath} title="Privacy Policy">Privacy Policy</Link>
           <span>|</span>
-          <Link to="/terms-conditions" title="Terms & Conditions">Terms &amp; Conditions</Link>
+          <Link to={termsPath} title="Terms & Conditions">Terms &amp; Conditions</Link>
           <span>|</span>
-          <Link to="/security-disclosure" title="Security & Vulnerability Disclosure">Security Disclosure</Link>
+          <Link to={disclosurePath} title="Security & Vulnerability Disclosure">Security Disclosure</Link>
         </div>
       </div>
     </footer>

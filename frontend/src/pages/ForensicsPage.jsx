@@ -14,7 +14,7 @@ import CiCtaCanvas from '../components/forensics/CiCtaCanvas';
 import { getAssetUrl } from '../utils/assets';
 import { isSectionVisible } from '../utils/sections';
 import DynamicPageBlocks from '../components/DynamicPageBlocks';
-import { usePageSeo } from '../context/PageSeoContext';
+import { usePageSeo, usePageSeoContext } from '../context/PageSeoContext';
 import {
   getSettings,
   getSections,
@@ -239,6 +239,7 @@ const normalizeImg = (path, fallback = '') => {
 
 export default function ForensicsPage() {
   usePageSeo('forensics');
+  const { getServicePath } = usePageSeoContext();
   const location = useLocation();
   const [settings, setSettings] = useState({});
   const [sections, setSections] = useState({});
@@ -492,7 +493,7 @@ export default function ForensicsPage() {
                     <div className="ci-svc-body">
                       <h3>{svc.title}</h3>
                       <p>{svc.description}</p>
-                      <Link to={`/services/${svc.slug}?section=forensics`} className="ci-svc-link">
+                      <Link to={getServicePath(svc.slug, '?section=forensics')} className="ci-svc-link">
                         Explore Investigation <span>➔</span>
                       </Link>
                     </div>

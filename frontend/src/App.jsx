@@ -58,6 +58,50 @@ function ProtectedAdminRoute({ children }) {
   return children;
 }
 
+function renderMatchedBuiltinPage(matched) {
+  if (!matched) return null;
+  switch (matched.page_key) {
+    case 'portal':
+      return <PortalPage />;
+    case 'cyber-security':
+      return <CyberSecurityPage />;
+    case 'forensics':
+      return <ForensicsPage />;
+    case 'about':
+      return <AboutPage />;
+    case 'team':
+      return <TeamPage />;
+    case 'contact':
+      return <ContactPage />;
+    case 'cyber-investigation-hub':
+      return <CyberInvestigationDirectoryPage />;
+    case 'privacy-policy':
+      return <LegalPage defaultKey="privacy" />;
+    case 'terms-conditions':
+      return <LegalPage defaultKey="terms" />;
+    case 'security-disclosure':
+      return <LegalPage defaultKey="disclosure" />;
+    default:
+      if (matched.page_key && matched.page_key.startsWith('service:')) {
+        const svcSlug = matched.service_slug || matched.page_key.slice('service:'.length);
+        return <ServiceDetailPage overrideSlug={svcSlug} />;
+      }
+      return null;
+  }
+}
+
+function BuiltinRoute({ pageKey, element }) {
+  const location = useLocation();
+  const { loaded, pageSeoMap } = usePageSeoContext();
+  const entry = pageSeoMap[pageKey];
+
+  if (loaded && entry?.route_path && entry.route_path !== location.pathname) {
+    return <Navigate to={`${entry.route_path}${location.search}${location.hash}`} replace />;
+  }
+
+  return element;
+}
+
 function DynamicSlugOrSeoRoute() {
   const { slug } = useParams();
   const { loaded, findBuiltinPageBySlug } = usePageSeoContext();
@@ -71,38 +115,29 @@ function DynamicSlugOrSeoRoute() {
   }
 
   const matched = findBuiltinPageBySlug(slug);
-  if (matched) {
-    switch (matched.page_key) {
-      case 'portal':
-        return <PortalPage />;
-      case 'cyber-security':
-        return <CyberSecurityPage />;
-      case 'forensics':
-        return <ForensicsPage />;
-      case 'about':
-        return <AboutPage />;
-      case 'team':
-        return <TeamPage />;
-      case 'contact':
-        return <ContactPage />;
-      case 'cyber-investigation-hub':
-        return <CyberInvestigationDirectoryPage />;
-      case 'privacy-policy':
-        return <LegalPage defaultKey="privacy" />;
-      case 'terms-conditions':
-        return <LegalPage defaultKey="terms" />;
-      case 'security-disclosure':
-        return <LegalPage defaultKey="disclosure" />;
-      default:
-        if (matched.page_key && matched.page_key.startsWith('service:')) {
-          const svcSlug = matched.service_slug || matched.page_key.slice('service:'.length);
-          return <ServiceDetailPage overrideSlug={svcSlug} />;
-        }
-        break;
-    }
-  }
+  const rendered = renderMatchedBuiltinPage(matched);
+  if (rendered) return rendered;
 
   return <SeoLandingPage />;
+}
+
+function CatchAllRoute() {
+  const location = useLocation();
+  const { loaded, findBuiltinPageBySlug } = usePageSeoContext();
+
+  if (!loaded) {
+    return (
+      <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9a97b4' }}>
+        Loading page...
+      </div>
+    );
+  }
+
+  const matched = findBuiltinPageBySlug(location.pathname);
+  const rendered = renderMatchedBuiltinPage(matched);
+  if (rendered) return rendered;
+
+  return <Navigate to="/" replace />;
 }
 
 export default function App() {
@@ -115,7 +150,7 @@ export default function App() {
       <Route path="/index.php" element={<PortalPage />} />
 
       {/* Cyber Security Track */}
-      <Route path="/cyber-security" element={<CyberSecurityPage />} />
+      <Route path="/cyber-security" element={<BuiltinRoute pageKey="cyber-security" element={<CyberSecurityPage />} />} />
       <Route path="/cyber-security.php" element={<CyberSecurityPage />} />
       <Route path="/cybersecurity" element={<CyberSecurityPage />} />
       <Route path="/cybersecurity.php" element={<CyberSecurityPage />} />
@@ -129,7 +164,7 @@ export default function App() {
       <Route path="/digitalforensics.php" element={<DigitalForensicsRoute />} />
       <Route path="/digital-forensics/services" element={<ForensicsPage />} />
       <Route path="/digitalforensics/services" element={<ForensicsPage />} />
-      <Route path="/cyber-intelligence" element={<ForensicsPage />} />
+      <Route path="/cyber-intelligence" element={<BuiltinRoute pageKey="forensics" element={<ForensicsPage />} />} />
       <Route path="/cyber-intelligence.php" element={<ForensicsPage />} />
       <Route path="/cyber-intelligence/services" element={<ForensicsPage />} />
       <Route path="/investigation" element={<ForensicsPage />} />
@@ -138,18 +173,18 @@ export default function App() {
       <Route path="/forensics.php" element={<ForensicsPage />} />
 
       {/* About Us & Team */}
-      <Route path="/about" element={<AboutPage />} />
+      <Route path="/about" element={<BuiltinRoute pageKey="about" element={<AboutPage />} />} />
       <Route path="/about.php" element={<AboutPage />} />
-      <Route path="/team" element={<TeamPage />} />
+      <Route path="/team" element={<BuiltinRoute pageKey="team" element={<TeamPage />} />} />
       <Route path="/team.php" element={<TeamPage />} />
       <Route path="/our-team" element={<TeamPage />} />
 
       {/* Contact Us */}
-      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/contact" element={<BuiltinRoute pageKey="contact" element={<ContactPage />} />} />
       <Route path="/contact.php" element={<ContactPage />} />
 
       {/* Cyber & Investigation Hub (Directory of SEO Pages) */}
-      <Route path="/cyber-investigation-hub" element={<CyberInvestigationDirectoryPage />} />
+      <Route path="/cyber-investigation-hub" element={<BuiltinRoute pageKey="cyber-investigation-hub" element={<CyberInvestigationDirectoryPage />} />} />
       <Route path="/cyber-investigation-hub.php" element={<CyberInvestigationDirectoryPage />} />
 
       {/* Admin-Created Dynamic SEO Pages (also resolves custom built-in page slugs) */}
@@ -169,11 +204,11 @@ export default function App() {
       {/* Legal & Compliance Policies */}
       <Route path="/legal" element={<LegalPage />} />
       <Route path="/legal.php" element={<LegalPage />} />
-      <Route path="/privacy-policy" element={<LegalPage defaultKey="privacy" />} />
+      <Route path="/privacy-policy" element={<BuiltinRoute pageKey="privacy-policy" element={<LegalPage defaultKey="privacy" />} />} />
       <Route path="/privacy-policy.php" element={<LegalPage defaultKey="privacy" />} />
-      <Route path="/terms-conditions" element={<LegalPage defaultKey="terms" />} />
+      <Route path="/terms-conditions" element={<BuiltinRoute pageKey="terms-conditions" element={<LegalPage defaultKey="terms" />} />} />
       <Route path="/terms-conditions.php" element={<LegalPage defaultKey="terms" />} />
-      <Route path="/security-disclosure" element={<LegalPage defaultKey="disclosure" />} />
+      <Route path="/security-disclosure" element={<BuiltinRoute pageKey="security-disclosure" element={<LegalPage defaultKey="disclosure" />} />} />
       <Route path="/security-disclosure.php" element={<LegalPage defaultKey="disclosure" />} />
 
       {/* Admin Authentication */}
@@ -218,8 +253,8 @@ export default function App() {
       <Route path="/admin/seo" element={<ProtectedAdminRoute><AdminSeoManagement /></ProtectedAdminRoute>} />
       <Route path="/admin/seo.php" element={<ProtectedAdminRoute><AdminSeoManagement /></ProtectedAdminRoute>} />
 
-      {/* Fallback to portal */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Fallback / multi-segment custom slugs */}
+      <Route path="*" element={<CatchAllRoute />} />
       </Routes>
       <ScrollToTopButton />
     </PageSeoProvider>

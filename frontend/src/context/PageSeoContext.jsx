@@ -7,6 +7,7 @@ const PageSeoContext = createContext({
   loaded: false,
   refreshPageSeo: () => Promise.resolve(),
   getPagePath: (_key, fallback) => fallback,
+  getServicePath: (slug, query = '') => `/services/${slug}${query}`,
   findBuiltinPageBySlug: () => null,
 });
 
@@ -78,6 +79,14 @@ export function PageSeoProvider({ children }) {
     [pageSeoMap],
   );
 
+  const getServicePath = useCallback(
+    (serviceSlug, query = '') => {
+      const base = getPagePath(`service:${serviceSlug}`, `/services/${serviceSlug}`);
+      return `${base}${query}`;
+    },
+    [getPagePath],
+  );
+
   const findBuiltinPageBySlug = useCallback(
     (slug) => {
       if (!slug) return null;
@@ -99,9 +108,10 @@ export function PageSeoProvider({ children }) {
       loaded,
       refreshPageSeo,
       getPagePath,
+      getServicePath,
       findBuiltinPageBySlug,
     }),
-    [pageSeoList, pageSeoMap, loaded, refreshPageSeo, getPagePath, findBuiltinPageBySlug],
+    [pageSeoList, pageSeoMap, loaded, refreshPageSeo, getPagePath, getServicePath, findBuiltinPageBySlug],
   );
 
   return <PageSeoContext.Provider value={value}>{children}</PageSeoContext.Provider>;

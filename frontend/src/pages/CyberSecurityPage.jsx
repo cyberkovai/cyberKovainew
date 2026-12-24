@@ -9,7 +9,7 @@ import AttackSurfaceHero from '../components/cyber/AttackSurfaceHero';
 import { getAssetUrl } from '../utils/assets';
 import { isSectionVisible } from '../utils/sections';
 import DynamicPageBlocks from '../components/DynamicPageBlocks';
-import { usePageSeo } from '../context/PageSeoContext';
+import { usePageSeo, usePageSeoContext } from '../context/PageSeoContext';
 import {
   getSettings,
   getSections,
@@ -281,6 +281,7 @@ const normalizeImg = (path, fallback = '') => {
 
 export default function CyberSecurityPage() {
   usePageSeo('cyber-security');
+  const { getServicePath } = usePageSeoContext();
   const [settings, setSettings] = useState({});
   const [sections, setSections] = useState({});
   const seoBlocks = null;
@@ -811,7 +812,7 @@ export default function CyberSecurityPage() {
 
                       <div className="bento-card-content">
                         <h3>
-                          <Link to={`/services/${practice.slug}?section=cyber`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                          <Link to={getServicePath(practice.slug, '?section=cyber')} style={{ color: 'inherit', textDecoration: 'none' }}>
                             {practice.title}
                           </Link>
                         </h3>
@@ -819,7 +820,7 @@ export default function CyberSecurityPage() {
                       </div>
 
                       <div className="bento-card-footer">
-                        <Link to={`/services/${practice.slug}?section=cyber`} className="practice-cyber-link">
+                        <Link to={getServicePath(practice.slug, '?section=cyber')} className="practice-cyber-link">
                           <span>Explore Security Practice</span>
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                             <line x1="5" y1="12" x2="19" y2="12"></line>

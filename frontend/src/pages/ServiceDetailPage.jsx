@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import LiveChatWidget from '../components/LiveChatWidget';
@@ -61,8 +61,9 @@ function normalizeServiceData(res, targetSlug) {
 
 export default function ServiceDetailPage({ overrideSlug = null }) {
   const { slug } = useParams();
+  const location = useLocation();
   const cleanSlug = (overrideSlug || slug || '').replace(/\.php$/, '');
-  const { loaded: pageSeoLoaded, findBuiltinPageBySlug } = usePageSeoContext();
+  const { loaded: pageSeoLoaded, pageSeoMap, findBuiltinPageBySlug } = usePageSeoContext();
   const matchedServiceSeo = !overrideSlug
     ? (findBuiltinPageBySlug(`services/${cleanSlug}`) || findBuiltinPageBySlug(cleanSlug))
     : null;
@@ -71,6 +72,7 @@ export default function ServiceDetailPage({ overrideSlug = null }) {
     (matchedServiceSeo?.page_key?.startsWith('service:')
       ? (matchedServiceSeo.service_slug || matchedServiceSeo.page_key.slice('service:'.length))
       : cleanSlug);
+  const serviceSeoEntry = resolvedSlug ? pageSeoMap[`service:${resolvedSlug}`] : null;
   usePageSeo(resolvedSlug ? `service:${resolvedSlug}` : null);
   const { activeTrack } = useTrack();
 
@@ -95,6 +97,10 @@ export default function ServiceDetailPage({ overrideSlug = null }) {
   const [formStatus, setFormStatus] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [trackServices, setTrackServices] = useState([]);
+
+  if (!overrideSlug && pageSeoLoaded && serviceSeoEntry?.route_path && serviceSeoEntry.route_path !== location.pathname) {
+    return <Navigate to={`${serviceSeoEntry.route_path}${location.search}${location.hash}`} replace />;
+  }
 
   useEffect(() => {
     if (!overrideSlug && !pageSeoLoaded) return;
