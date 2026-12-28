@@ -8,10 +8,11 @@ import { useTrack } from '../context/TrackContext';
 import { getAssetUrl } from '../utils/assets';
 import { isSectionVisible } from '../utils/sections';
 import DynamicPageBlocks from '../components/DynamicPageBlocks';
-import { usePageSeo } from '../context/PageSeoContext';
+import { usePageSeo, usePageSeoContext } from '../context/PageSeoContext';
 
 export default function AboutPage() {
   usePageSeo('about');
+  const { getPagePath } = usePageSeoContext();
   const [settings, setSettings] = useState({});
   const [sections, setSections] = useState({});
   const { activeTrack } = useTrack();
@@ -22,8 +23,10 @@ export default function AboutPage() {
     getSections().then(setSections).catch(() => { });
   }, []);
 
-  const homeUrl = activeTrack === 'cyber' ? '/cyber-security?section=cyber' : '/cyber-intelligence?section=forensics';
-  const contactUrl = `/contact?section=${activeTrack}`;
+  const homeUrl = activeTrack === 'cyber'
+    ? getPagePath('cyber-security', '/cyber-security')
+    : getPagePath('forensics', '/cyber-intelligence');
+  const contactUrl = getPagePath('contact', '/contact');
 
   return (
     <>

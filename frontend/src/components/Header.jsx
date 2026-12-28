@@ -183,11 +183,11 @@ export default function Header({ settings = {}, forceTrack = null }) {
   const teamPath = getPagePath('team', '/team');
   const contactPath = getPagePath('contact', '/contact');
 
-  const homeUrl = activeTrack === 'cyber' ? `${cyberPath}?section=cyber` : `${forensicsPath}?section=forensics`;
-  const servicesUrl = activeTrack === 'cyber' ? `${cyberPath}?section=cyber#services` : `${forensicsPath}?section=forensics#ci-services`;
-  const aboutUrl = `${aboutPath}?section=${activeTrack}`;
-  const teamUrl = `${teamPath}?section=${activeTrack}`;
-  const contactUrl = `${contactPath}?section=${activeTrack}`;
+  const homeUrl = activeTrack === 'cyber' ? cyberPath : forensicsPath;
+  const servicesUrl = activeTrack === 'cyber' ? `${cyberPath}#services` : `${forensicsPath}#ci-services`;
+  const aboutUrl = aboutPath;
+  const teamUrl = teamPath;
+  const contactUrl = contactPath;
 
   const isHomeActive = location.pathname === '/' ||
     (activeTrack === 'cyber' && (location.pathname.includes('cyber-security') || location.pathname.includes('cybersecurity'))) ||
@@ -307,20 +307,20 @@ export default function Header({ settings = {}, forceTrack = null }) {
                   {forensicsNavServices.length > 0 ? (
                     forensicsNavServices.map((svc) => (
                       <li key={svc.slug || svc.id} className="submodule-item">
-                        <Link to={getServicePath(svc.slug, '?section=forensics')} onClick={closeDropdowns}>{svc.title}</Link>
+                        <Link to={getServicePath(svc.slug)} onClick={closeDropdowns}>{svc.title}</Link>
                       </li>
                     ))
                   ) : (
                     <>
-                      <li className="submodule-item"><Link to="/services/corporate-background-verification-bgv?section=forensics" onClick={closeDropdowns}>Corporate Background Verification (BGV)</Link></li>
-                      <li className="submodule-item"><Link to="/services/cybercrime-victim-assistance-account-recovery?section=forensics" onClick={closeDropdowns}>Cybercrime Victim Assistance &amp; Account Recovery</Link></li>
-                      <li className="submodule-item"><Link to="/services/digital-investigations-osint?section=forensics" onClick={closeDropdowns}>Digital Investigations &amp; OSINT Intelligence</Link></li>
-                      <li className="submodule-item"><Link to="/services/social-media-investigations-impersonation-removal?section=forensics" onClick={closeDropdowns}>Social Media Impersonation Removal &amp; Investigations</Link></li>
-                      <li className="submodule-item"><Link to="/services/cyber-fraud-investigation-support?section=forensics" onClick={closeDropdowns}>Cyber Fraud &amp; Financial Scam Investigation</Link></li>
-                      <li className="submodule-item"><Link to="/services/digital-evidence-preservation-forensics?section=forensics" onClick={closeDropdowns}>Digital Evidence Preservation &amp; Forensics</Link></li>
-                      <li className="submodule-item"><Link to="/services/executive-family-digital-protection?section=forensics" onClick={closeDropdowns}>Executive &amp; Family Digital Protection</Link></li>
-                      <li className="submodule-item"><Link to="/services/cybersecurity-awareness-lea-training?section=forensics" onClick={closeDropdowns}>Cybersecurity Awareness &amp; LEA Advisory</Link></li>
-                      <li className="submodule-item"><Link to="/services/child-digital-safety-protection?section=forensics" onClick={closeDropdowns}>Child Digital Safety &amp; Parental Cyber Support</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('corporate-background-verification-bgv')} onClick={closeDropdowns}>Corporate Background Verification (BGV)</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('cybercrime-victim-assistance-account-recovery')} onClick={closeDropdowns}>Cybercrime Victim Assistance &amp; Account Recovery</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('digital-investigations-osint')} onClick={closeDropdowns}>Digital Investigations &amp; OSINT Intelligence</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('social-media-investigations-impersonation-removal')} onClick={closeDropdowns}>Social Media Impersonation Removal &amp; Investigations</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('cyber-fraud-investigation-support')} onClick={closeDropdowns}>Cyber Fraud &amp; Financial Scam Investigation</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('digital-evidence-preservation-forensics')} onClick={closeDropdowns}>Digital Evidence Preservation &amp; Forensics</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('executive-family-digital-protection')} onClick={closeDropdowns}>Executive &amp; Family Digital Protection</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('cybersecurity-awareness-lea-training')} onClick={closeDropdowns}>Cybersecurity Awareness &amp; LEA Advisory</Link></li>
+                      <li className="submodule-item"><Link to={getServicePath('child-digital-safety-protection')} onClick={closeDropdowns}>Child Digital Safety &amp; Parental Cyber Support</Link></li>
                     </>
                   )}
                 </ul>

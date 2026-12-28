@@ -63,7 +63,7 @@ export default function ServiceDetailPage({ overrideSlug = null }) {
   const { slug } = useParams();
   const location = useLocation();
   const cleanSlug = (overrideSlug || slug || '').replace(/\.php$/, '');
-  const { loaded: pageSeoLoaded, pageSeoMap, findBuiltinPageBySlug } = usePageSeoContext();
+  const { loaded: pageSeoLoaded, pageSeoMap, findBuiltinPageBySlug, getPagePath, getServicePath } = usePageSeoContext();
   const matchedServiceSeo = !overrideSlug
     ? (findBuiltinPageBySlug(`services/${cleanSlug}`) || findBuiltinPageBySlug(cleanSlug))
     : null;
@@ -168,14 +168,12 @@ export default function ServiceDetailPage({ overrideSlug = null }) {
     return activeTrack === 'forensics' ? 'forensics' : 'cyber';
   }, [categorySlug, activeTrack]);
 
-  const homeUrl = activeSection === 'cyber'
-    ? '/cyber-security?section=cyber'
-    : '/cyber-intelligence?section=forensics';
-  const servicesUrl = activeSection === 'cyber'
-    ? '/cyber-security?section=cyber#services'
-    : '/cyber-intelligence?section=forensics#ci-services';
+  const cyberPath = getPagePath('cyber-security', '/cyber-security');
+  const forensicsPath = getPagePath('forensics', '/cyber-intelligence');
+  const homeUrl = activeSection === 'cyber' ? cyberPath : forensicsPath;
+  const servicesUrl = activeSection === 'cyber' ? `${cyberPath}#services` : `${forensicsPath}#ci-services`;
   const breadcrumbServicesUrl = categorySlug === 'digital-investigations'
-    ? '/cyber-intelligence?section=forensics#ci-services'
+    ? `${forensicsPath}#ci-services`
     : servicesUrl;
 
   const sitePhone = settings.site_phone || '+91 63820 19821';
@@ -624,7 +622,7 @@ export default function ServiceDetailPage({ overrideSlug = null }) {
               <div className="svc-related-grid">
                 {related.map((rel) => (
                   <Link
-                    to={`/services/${rel.slug}${activeSection === 'forensics' ? '?section=forensics' : ''}`}
+                    to={getServicePath(rel.slug)}
                     className="svc-related-card"
                     key={rel.slug}
                   >

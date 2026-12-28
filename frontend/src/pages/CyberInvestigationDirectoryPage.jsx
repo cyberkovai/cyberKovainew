@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import LiveChatWidget from '../components/LiveChatWidget';
 import { getSettings, getSections, getPublicSeoPages } from '../api/client';
 import { useTrack } from '../context/TrackContext';
-import { usePageSeo } from '../context/PageSeoContext';
+import { usePageSeo, usePageSeoContext } from '../context/PageSeoContext';
 
 function normalizePagePath(page) {
   const raw = page.route_path || page.seo?.url_slug || page.page_key || '';
@@ -15,6 +15,7 @@ function normalizePagePath(page) {
 
 export default function CyberInvestigationDirectoryPage() {
   usePageSeo('cyber-investigation-hub');
+  const { getPagePath } = usePageSeoContext();
   const location = useLocation();
   const { activeTrack, switchTrack } = useTrack();
   const [settings, setSettings] = useState({});
@@ -49,8 +50,8 @@ export default function CyberInvestigationDirectoryPage() {
 
   const homeUrl =
     activeTrack === 'cyber'
-      ? '/cyber-security?section=cyber'
-      : '/cyber-intelligence?section=forensics';
+      ? getPagePath('cyber-security', '/cyber-security')
+      : getPagePath('forensics', '/cyber-intelligence');
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 

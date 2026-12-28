@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import LiveChatWidget from '../components/LiveChatWidget';
 import { getSettings, getLegalPolicies } from '../api/client';
 import { useTrack } from '../context/TrackContext';
-import { usePageSeo } from '../context/PageSeoContext';
+import { usePageSeo, usePageSeoContext } from '../context/PageSeoContext';
 
 export default function LegalPage({ defaultKey = 'privacy' }) {
   const location = useLocation();
@@ -20,6 +20,7 @@ export default function LegalPage({ defaultKey = 'privacy' }) {
         ? 'security-disclosure'
         : 'privacy-policy';
   usePageSeo(legalSeoKey);
+  const { getPagePath } = usePageSeoContext();
 
   // Determine key from URL path
   useEffect(() => {
@@ -54,7 +55,9 @@ export default function LegalPage({ defaultKey = 'privacy' }) {
     { key: 'disclosure', path: '/security-disclosure', icon: '🛡️', name: 'Security Disclosure' },
   ];
 
-  const homeUrl = activeTrack === 'cyber' ? '/cyber-security?section=cyber' : '/cyber-intelligence?section=forensics';
+  const homeUrl = activeTrack === 'cyber'
+    ? getPagePath('cyber-security', '/cyber-security')
+    : getPagePath('forensics', '/cyber-intelligence');
 
   return (
     <>

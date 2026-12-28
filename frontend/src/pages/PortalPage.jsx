@@ -7,8 +7,8 @@ import { getAssetUrl } from '../utils/assets';
 export default function PortalPage() {
   usePageSeo('portal');
   const { getPagePath } = usePageSeoContext();
-  const forensicsUrl = `${getPagePath('forensics', '/cyber-intelligence')}?section=forensics`;
-  const cyberUrl = `${getPagePath('cyber-security', '/cyber-security')}?section=cyber`;
+  const forensicsUrl = getPagePath('forensics', '/cyber-intelligence');
+  const cyberUrl = getPagePath('cyber-security', '/cyber-security');
   const { activeTrack, switchTrack } = useTrack();
   const [activeCard, setActiveCard] = useState(activeTrack || 'forensics');
   const navigate = useNavigate();

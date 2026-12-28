@@ -3357,11 +3357,13 @@ export const storageService = {
 
     const rawSlug = payload.url_slug !== undefined ? String(payload.url_slug) : def.default_slug;
     const cleanSlug = rawSlug
+      .toLowerCase()
       .trim()
       .replace(/^\/+|\/+$/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/[^\w/-]+/g, '')
-      .toLowerCase();
+      .replace(/[^a-z0-9/-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/\/+/g, '/')
+      .replace(/^[-/]+|[-/]+$/g, '');
 
     const finalSlug = def.page_key === 'portal' && cleanSlug === '' ? '' : (cleanSlug || def.default_slug);
     const routePath = finalSlug ? `/${finalSlug}` : def.default_route;

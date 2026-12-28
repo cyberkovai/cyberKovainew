@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTrack } from '../context/TrackContext';
+import { usePageSeoContext } from '../context/PageSeoContext';
 import { getSections } from '../api/client';
 import { isSectionVisible } from '../utils/sections';
 
@@ -22,7 +23,8 @@ export default function LiveChatWidget({ settings = {}, sections: propSections }
   }
 
   const siteName = settings.site_name || 'Cyber Kovai';
-  const contactUrl = `/contact?section=${activeTrack}`;
+  const { getPagePath } = usePageSeoContext();
+  const contactUrl = getPagePath('contact', '/contact');
 
   return (
     <div className={`chat-widget-badge ${!open ? 'chat-closed' : ''}`} id="chatWidgetBadge" role="complementary" aria-label="Customer Support">

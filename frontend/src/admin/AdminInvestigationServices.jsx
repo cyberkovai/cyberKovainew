@@ -322,7 +322,7 @@ export default function AdminInvestigationServices() {
               ❓ Investigation FAQs
             </Link>
             <a
-              href={`${import.meta.env.BASE_URL}cyber-intelligence?section=forensics`}
+              href={`${import.meta.env.BASE_URL}cyber-intelligence`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary btn-sm"
@@ -803,7 +803,7 @@ export default function AdminInvestigationServices() {
                                 </button>
                               )}
                               <a
-                                href={`${import.meta.env.BASE_URL}cyber-intelligence?section=forensics#svc-${svc.slug}`}
+                                href={`${import.meta.env.BASE_URL}cyber-intelligence#svc-${svc.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="btn-action view"

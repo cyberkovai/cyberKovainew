@@ -7,7 +7,7 @@ import { getSettings, getTeam } from '../api/client';
 import { useTrack } from '../context/TrackContext';
 import { getAssetUrl } from '../utils/assets';
 import DynamicPageBlocks from '../components/DynamicPageBlocks';
-import { usePageSeo } from '../context/PageSeoContext';
+import { usePageSeo, usePageSeoContext } from '../context/PageSeoContext';
 
 const DEFAULT_PHOTO = 'assets/images/arun_s.png';
 
@@ -112,6 +112,7 @@ const renderDomainIcon = (dom) => {
 
 export default function TeamPage() {
   usePageSeo('team');
+  const { getPagePath } = usePageSeoContext();
   const [settings, setSettings] = useState(null);
   const [teamMembers, setTeamMembers] = useState(DEFAULT_TEAM);
   const { activeTrack } = useTrack();
@@ -128,9 +129,11 @@ export default function TeamPage() {
       .catch(() => { });
   }, []);
 
-  const homeUrl = activeTrack === 'cyber' ? '/cyber-security?section=cyber' : '/cyber-intelligence?section=forensics';
-  const aboutUrl = `/about?section=${activeTrack}`;
-  const contactUrl = `/contact?section=${activeTrack}`;
+  const homeUrl = activeTrack === 'cyber'
+    ? getPagePath('cyber-security', '/cyber-security')
+    : getPagePath('forensics', '/cyber-intelligence');
+  const aboutUrl = getPagePath('about', '/about');
+  const contactUrl = getPagePath('contact', '/contact');
 
   // Only published profiles, ordered the same way as the PHP team page.
   const rawList = teamMembers && teamMembers.length > 0 ? teamMembers : DEFAULT_TEAM;

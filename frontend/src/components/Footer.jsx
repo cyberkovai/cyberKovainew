@@ -64,11 +64,11 @@ export default function Footer({ settings = {}, sections: propSections }) {
   const termsPath = getPagePath('terms-conditions', '/terms-conditions');
   const disclosurePath = getPagePath('security-disclosure', '/security-disclosure');
 
-  const homeUrl = activeTrack === 'cyber' ? `${cyberPath}?section=cyber` : `${forensicsPath}?section=forensics`;
-  const aboutUrl = `${aboutPath}?section=${activeTrack}`;
-  const teamUrl = `${teamPath}?section=${activeTrack}`;
-  const contactUrl = `${contactPath}?section=${activeTrack}`;
-  const servicesUrl = activeTrack === 'cyber' ? `${cyberPath}?section=cyber#services` : `${forensicsPath}?section=forensics#ci-services`;
+  const homeUrl = activeTrack === 'cyber' ? cyberPath : forensicsPath;
+  const aboutUrl = aboutPath;
+  const teamUrl = teamPath;
+  const contactUrl = contactPath;
+  const servicesUrl = activeTrack === 'cyber' ? `${cyberPath}#services` : `${forensicsPath}#ci-services`;
 
   return (
     <footer className="footer">
@@ -106,7 +106,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
               <a href="#ci-services">Services</a>
               {showTestimonials && <a href="#ci-testimonials">Testimonials</a>}
               <Link to={contactUrl}>Contact Us</Link>
-              <Link to={`${hubPath}?section=${activeTrack}`}>Cyber &amp; Investigation Hub</Link>
+              <Link to={hubPath}>Cyber &amp; Investigation Hub</Link>
             </div>
 
             {/* Forensics Services Column */}
@@ -116,7 +116,7 @@ export default function Footer({ settings = {}, sections: propSections }) {
                 forensicsServices.map((svc) => (
                   <Link
                     key={svc.slug || svc.id}
-                    to={getServicePath(svc.slug, '?section=forensics')}
+                    to={getServicePath(svc.slug)}
                     className="footer-service-link"
                   >
                     {svc.footer_name || svc.short || svc.title}
@@ -124,15 +124,15 @@ export default function Footer({ settings = {}, sections: propSections }) {
                 ))
               ) : (
                 <>
-                  <Link to="/services/corporate-background-verification-bgv?section=forensics">Corporate BGV Verification</Link>
-                  <Link to="/services/cybercrime-victim-assistance-account-recovery?section=forensics">Victim Recovery &amp; Support</Link>
-                  <Link to="/services/digital-investigations-osint?section=forensics">Digital OSINT Investigations</Link>
-                  <Link to="/services/social-media-investigations-impersonation-removal?section=forensics">Social Media Takedown</Link>
-                  <Link to="/services/cyber-fraud-investigation-support?section=forensics">Cyber Fraud &amp; Financial Scam</Link>
-                  <Link to="/services/digital-evidence-preservation-forensics?section=forensics">Digital Evidence Forensics</Link>
-                  <Link to="/services/executive-family-digital-protection?section=forensics">Executive Digital Protection</Link>
-                  <Link to="/services/cybersecurity-awareness-lea-training?section=forensics">LEA &amp; Corporate Training</Link>
-                  <Link to="/services/child-digital-safety-protection?section=forensics">Child Digital Safety Support</Link>
+                  <Link to={getServicePath('corporate-background-verification-bgv')}>Corporate BGV Verification</Link>
+                  <Link to={getServicePath('cybercrime-victim-assistance-account-recovery')}>Victim Recovery &amp; Support</Link>
+                  <Link to={getServicePath('digital-investigations-osint')}>Digital OSINT Investigations</Link>
+                  <Link to={getServicePath('social-media-investigations-impersonation-removal')}>Social Media Takedown</Link>
+                  <Link to={getServicePath('cyber-fraud-investigation-support')}>Cyber Fraud &amp; Financial Scam</Link>
+                  <Link to={getServicePath('digital-evidence-preservation-forensics')}>Digital Evidence Forensics</Link>
+                  <Link to={getServicePath('executive-family-digital-protection')}>Executive Digital Protection</Link>
+                  <Link to={getServicePath('cybersecurity-awareness-lea-training')}>LEA &amp; Corporate Training</Link>
+                  <Link to={getServicePath('child-digital-safety-protection')}>Child Digital Safety Support</Link>
                 </>
               )}
             </div>
@@ -158,11 +158,11 @@ export default function Footer({ settings = {}, sections: propSections }) {
               <Link to={homeUrl}>Home</Link>
               <Link to={aboutUrl}>About Us</Link>
               {showTeam && <Link to={teamUrl}>Our Team</Link>}
-              <Link to={`${cyberPath}?section=cyber`}>Cyber Security</Link>
-              <Link to={`${forensicsPath}?section=forensics`}>Digital Forensics</Link>
+              <Link to={cyberPath}>Cyber Security</Link>
+              <Link to={forensicsPath}>Digital Forensics</Link>
               <a href="#services">Services</a>
               <Link to={contactUrl}>Contact &amp; Consultation</Link>
-              <Link to={`${hubPath}?section=${activeTrack}`}>Cyber &amp; Investigation Hub</Link>
+              <Link to={hubPath}>Cyber &amp; Investigation Hub</Link>
             </div>
 
             {/* App & Network Sec Column */}
