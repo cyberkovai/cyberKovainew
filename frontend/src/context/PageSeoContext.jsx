@@ -41,15 +41,37 @@ function upsertCanonicalTag(href) {
   link.setAttribute('href', href);
 }
 
+const CACHE_KEY = 'ck_page_seo_cache';
+
+function readCachedPageSeo() {
+  try {
+    if (typeof sessionStorage === 'undefined') return [];
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export function PageSeoProvider({ children }) {
-  const [pageSeoList, setPageSeoList] = useState([]);
-  const [loaded, setLoaded] = useState(false);
+  const initialCache = useMemo(() => readCachedPageSeo(), []);
+  const [pageSeoList, setPageSeoList] = useState(initialCache);
+  const [loaded, setLoaded] = useState(initialCache.length > 0);
 
   const refreshPageSeo = useCallback(async () => {
     try {
       const data = await getPublicPageSeo();
       if (Array.isArray(data)) {
         setPageSeoList(data);
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          }
+        } catch {
+          // Ignore storage quota errors
+        }
       }
     } catch {
       // Keep existing or empty list on error
@@ -60,6 +82,8 @@ export function PageSeoProvider({ children }) {
 
   useEffect(() => {
     refreshPageSeo();
+    const safetyTimer = setTimeout(() => setLoaded(true), 3000);
+    return () => clearTimeout(safetyTimer);
   }, [refreshPageSeo]);
 
   const pageSeoMap = useMemo(() => {

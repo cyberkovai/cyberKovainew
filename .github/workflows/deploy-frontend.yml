@@ -44,6 +44,9 @@ jobs:
 
       - name: Build frontend
         working-directory: frontend
+        env:
+          VITE_API_URL: https://cyber-kovainew-1tzo.vercel.app/api
+          VITE_SITE_URL: https://cyberkovai.com
         run: npm run build
 
       - name: Verify GitHub Pages SPA distribution artifacts
@@ -59,6 +62,10 @@ jobs:
           fi
           if [ ! -f frontend/dist/.nojekyll ]; then
             echo "::error::frontend/dist/.nojekyll is missing!"
+            exit 1
+          fi
+          if [ ! -f frontend/dist/sitemap.xml ]; then
+            echo "::error::frontend/dist/sitemap.xml is missing!"
             exit 1
           fi
           if ! grep -q 'id="root"' frontend/dist/index.html; then

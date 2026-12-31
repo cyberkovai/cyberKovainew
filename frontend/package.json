@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "verify:seo": "node scripts/verify-seo.mjs"
   },
   "dependencies": {
     "@studio-freight/lenis": "^1.0.42",

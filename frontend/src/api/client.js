@@ -4,6 +4,7 @@ const apiBaseUrl = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_
 
 const api = axios.create({
   baseURL: apiBaseUrl,
+  timeout: 8000,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -116,7 +117,7 @@ export const adminSaveLegal = (key, data) => api.put(`/admin/legal/${key}`, data
 // Public SEO & Dynamic Page Content
 export const getPublicSeoPages = () => api.get('/seo').then(r => r.data.data);
 export const getPublicSeoPage = (pageKey) => api.get(`/seo/${pageKey}`).then(r => r.data.data);
-export const getPublicPageSeo = () => api.get('/page-seo').then(r => r.data.data);
+export const getPublicPageSeo = () => api.get('/page-seo', { timeout: 4500 }).then(r => r.data.data);
 
 // File Upload
 export const adminUploadFile = (formData) => api.post('/admin/upload', formData, {

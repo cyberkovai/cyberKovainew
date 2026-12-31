@@ -3151,15 +3151,18 @@ export const storageService = {
   },
 
   getBuiltinPageDefaults() {
+    const siteUrl = (process.env.SITE_URL || process.env.FRONTEND_URL || 'https://cyberkovai.com')
+      .split(/[\s,]+/)[0]
+      .replace(/\/+$/, '') || 'https://cyberkovai.com';
     return [
       {
         page_key: 'portal',
         page_name: 'Home / Portal Page',
         default_slug: '',
         default_route: '/',
-        seo_title: 'Cyber Kovai | Verified Facts, Confident Decisions',
-        meta_description: '',
-        canonical_url: '',
+        seo_title: 'Cyber Kovai | Cybersecurity & Digital Forensics',
+        meta_description: 'Cyber Kovai delivers offensive cybersecurity, VAPT, cloud security, and court-admissible digital forensics & cybercrime investigations.',
+        canonical_url: `${siteUrl}/`,
       },
       {
         page_key: 'cyber-security',
@@ -3167,8 +3170,8 @@ export const storageService = {
         default_slug: 'cyber-security',
         default_route: '/cyber-security',
         seo_title: 'Cyber Security Services | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Enterprise penetration testing, VAPT, cloud security posture management, API security, and vCISO advisory by Cyber Kovai.',
+        canonical_url: `${siteUrl}/cyber-security`,
       },
       {
         page_key: 'forensics',
@@ -3176,8 +3179,8 @@ export const storageService = {
         default_slug: 'cyber-intelligence',
         default_route: '/cyber-intelligence',
         seo_title: 'Digital Forensics & Cyber Investigations | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Confidential digital forensics, OSINT investigations, cyber fraud tracing, and digital evidence preservation by Cyber Kovai.',
+        canonical_url: `${siteUrl}/cyber-intelligence`,
       },
       {
         page_key: 'about',
@@ -3185,8 +3188,8 @@ export const storageService = {
         default_slug: 'about',
         default_route: '/about',
         seo_title: 'About Us | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Learn about Cyber Kovai, our cybersecurity and digital investigation specialists, methodology, and enterprise assurance.',
+        canonical_url: `${siteUrl}/about`,
       },
       {
         page_key: 'team',
@@ -3194,8 +3197,8 @@ export const storageService = {
         default_slug: 'team',
         default_route: '/team',
         seo_title: 'Our Team | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Meet the certified cybersecurity analysts, penetration testers, and digital forensic investigators at Cyber Kovai.',
+        canonical_url: `${siteUrl}/team`,
       },
       {
         page_key: 'contact',
@@ -3203,8 +3206,8 @@ export const storageService = {
         default_slug: 'contact',
         default_route: '/contact',
         seo_title: 'Contact Us | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Contact Cyber Kovai for 24/7 incident response, penetration testing, VAPT audits, and confidential digital investigations.',
+        canonical_url: `${siteUrl}/contact`,
       },
       {
         page_key: 'cyber-investigation-hub',
@@ -3212,8 +3215,8 @@ export const storageService = {
         default_slug: 'cyber-investigation-hub',
         default_route: '/cyber-investigation-hub',
         seo_title: 'Cyber & Investigation Hub | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Browse specialized Cyber Kovai cybersecurity, threat intelligence, and digital forensic resource pages.',
+        canonical_url: `${siteUrl}/cyber-investigation-hub`,
       },
       {
         page_key: 'privacy-policy',
@@ -3221,8 +3224,8 @@ export const storageService = {
         default_slug: 'privacy-policy',
         default_route: '/privacy-policy',
         seo_title: 'Privacy Policy | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Read Cyber Kovai privacy policy detailing how client data, investigation confidentiality, and security records are protected.',
+        canonical_url: `${siteUrl}/privacy-policy`,
       },
       {
         page_key: 'terms-conditions',
@@ -3230,8 +3233,8 @@ export const storageService = {
         default_slug: 'terms-conditions',
         default_route: '/terms-conditions',
         seo_title: 'Terms & Conditions | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Review Cyber Kovai terms and conditions governing cybersecurity assessments, digital forensics, and advisory engagements.',
+        canonical_url: `${siteUrl}/terms-conditions`,
       },
       {
         page_key: 'security-disclosure',
@@ -3239,8 +3242,8 @@ export const storageService = {
         default_slug: 'security-disclosure',
         default_route: '/security-disclosure',
         seo_title: 'Security Disclosure | Cyber Kovai',
-        meta_description: '',
-        canonical_url: '',
+        meta_description: 'Responsible vulnerability disclosure policy and security reporting guidelines for Cyber Kovai.',
+        canonical_url: `${siteUrl}/security-disclosure`,
       },
     ];
   },
@@ -3297,16 +3300,49 @@ export const storageService = {
       }
     }
 
+    const siteUrl = (process.env.SITE_URL || process.env.FRONTEND_URL || 'https://cyberkovai.com')
+      .split(/[\s,]+/)[0]
+      .replace(/\/+$/, '') || 'https://cyberkovai.com';
+
+    const sanitizeSlug = (val, fallback) => {
+      if (typeof val !== 'string') return fallback;
+      const withoutDomain = val.replace(/^https?:\/\/[^/]+/i, '');
+      const cleaned = withoutDomain
+        .toLowerCase()
+        .trim()
+        .replace(/[?#].*$/, '')
+        .replace(/^\/+|\/+$/g, '')
+        .replace(/[^a-z0-9/-]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/\/+/g, '/')
+        .replace(/^[-/]+|[-/]+$/g, '');
+      return cleaned || fallback;
+    };
+
     const allDefs = [...defaults, ...serviceDefs];
+    const usedRoutes = new Set();
 
     return allDefs.map((def) => {
       const storageKey = def.page_key.startsWith('service:') ? def.page_key : `builtin:${def.page_key}`;
       const stored = map[storageKey];
       const seo = stored?.published_seo || stored?.draft_seo || {};
-      const customSlug = typeof seo.url_slug === 'string'
-        ? seo.url_slug.replace(/^\/+|\/+$/g, '')
-        : def.default_slug;
-      const routePath = customSlug ? `/${customSlug}` : def.default_route;
+
+      let customSlug = def.page_key === 'portal'
+        ? ''
+        : sanitizeSlug(typeof seo.url_slug === 'string' ? seo.url_slug : def.default_slug, def.default_slug);
+
+      let routePath = customSlug ? `/${customSlug}` : def.default_route;
+      if (usedRoutes.has(routePath)) {
+        customSlug = def.default_slug;
+        routePath = def.default_route;
+      }
+      usedRoutes.add(routePath);
+
+      const rawCanonical = typeof seo.canonical_url === 'string' ? seo.canonical_url.trim() : '';
+      const canonicalUrl = /^https?:\/\/[^/]+/i.test(rawCanonical)
+        ? rawCanonical
+        : `${siteUrl}${routePath === '/' ? '/' : routePath}`;
+
       return {
         page_key: def.page_key,
         page_type: def.page_type,
@@ -3316,9 +3352,9 @@ export const storageService = {
         default_route: def.default_route,
         url_slug: customSlug,
         route_path: routePath,
-        seo_title: seo.seo_title !== undefined ? seo.seo_title : def.seo_title,
-        meta_description: seo.meta_description !== undefined ? seo.meta_description : def.meta_description,
-        canonical_url: seo.canonical_url !== undefined ? seo.canonical_url : def.canonical_url,
+        seo_title: (seo.seo_title && String(seo.seo_title).trim()) || def.seo_title,
+        meta_description: (seo.meta_description && String(seo.meta_description).trim()) || def.meta_description,
+        canonical_url: canonicalUrl,
         updated_at: stored?.updated_at || null,
       };
     });
@@ -3355,24 +3391,34 @@ export const storageService = {
 
     if (!def) return null;
 
+    const siteUrl = (process.env.SITE_URL || process.env.FRONTEND_URL || 'https://cyberkovai.com')
+      .split(/[\s,]+/)[0]
+      .replace(/\/+$/, '') || 'https://cyberkovai.com';
+
     const rawSlug = payload.url_slug !== undefined ? String(payload.url_slug) : def.default_slug;
     const cleanSlug = rawSlug
+      .replace(/^https?:\/\/[^/]+/i, '')
       .toLowerCase()
       .trim()
+      .replace(/[?#].*$/, '')
       .replace(/^\/+|\/+$/g, '')
       .replace(/[^a-z0-9/-]+/g, '-')
       .replace(/-+/g, '-')
       .replace(/\/+/g, '/')
       .replace(/^[-/]+|[-/]+$/g, '');
 
-    const finalSlug = def.page_key === 'portal' && cleanSlug === '' ? '' : (cleanSlug || def.default_slug);
+    const finalSlug = def.page_key === 'portal' ? '' : (cleanSlug || def.default_slug);
     const routePath = finalSlug ? `/${finalSlug}` : def.default_route;
+    const rawCanonical = payload.canonical_url !== undefined ? String(payload.canonical_url).trim() : '';
+    const finalCanonical = /^https?:\/\/[^/]+/i.test(rawCanonical)
+      ? rawCanonical
+      : `${siteUrl}${routePath === '/' ? '/' : routePath}`;
 
     const seoObj = {
       url_slug: finalSlug,
       seo_title: payload.seo_title !== undefined ? String(payload.seo_title) : def.seo_title,
-      meta_description: payload.meta_description !== undefined ? String(payload.meta_description) : '',
-      canonical_url: payload.canonical_url !== undefined ? String(payload.canonical_url).trim() : '',
+      meta_description: payload.meta_description !== undefined ? String(payload.meta_description) : def.meta_description,
+      canonical_url: finalCanonical,
     };
 
     const now = new Date().toISOString();
