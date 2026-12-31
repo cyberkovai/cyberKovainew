@@ -179,7 +179,9 @@ function readSitemapFallbackRoutes() {
     const matches = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)];
     return matches.map((m) => {
       try {
-        return normalizeRoute(new URL(m[1]).pathname);
+        const p = normalizeRoute(new URL(m[1]).pathname);
+        if (p.startsWith('/seo/')) return null;
+        return p;
       } catch {
         return null;
       }
