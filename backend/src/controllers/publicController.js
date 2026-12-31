@@ -224,5 +224,70 @@ export const publicController = {
       return res.status(500).json({ success: false, message: err.message });
     }
   },
+
+  async getSitemapXml(req, res) {
+    try {
+      const rawSiteUrl = process.env.SITE_URL || process.env.FRONTEND_URL || 'https://cyberkovai.com';
+      const siteUrl = rawSiteUrl.split(/[\s,]+/)[0].replace(/\/+$/, '') || 'https://cyberkovai.com';
+
+      const [builtinAndServicePages, seoPages] = await Promise.all([
+        storageService.getBuiltinPagesSeo().catch(() => []),
+        storageService.getSeoPages(false).catch(() => []),
+      ]);
+
+      const escapeXml = (str) =>
+        String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+
+      const toIsoDate = (val) => {
+        if (!val) return new Date().toISOString().split('T')[0];
+        const d = new Date(val);
+        return Number.isNaN(d.getTime()) ? new Date().toISOString().split('T')[0] : d.toISOString().split('T')[0];
+      };
+
+      const urlMap = new Map();
+      const addUrl = (routePath, priority = '0.8', changefreq = 'weekly', lastmod = null) => {
+        const cleanPath = routePath === '/' ? '/' : `/${String(routePath || '').replace(/^\/+/, '')}`;
+        const loc = `${siteUrl}${cleanPath === '/' ? '/' : cleanPath}`;
+        if (!urlMap.has(loc)) {
+          urlMap.set(loc, { loc, priority, changefreq, lastmod: toIsoDate(lastmod) });
+        }
+      };
+
+      for (const page of builtinAndServicePages) {
+        const priority =
+          page.page_key === 'portal'
+            ? '1.0'
+            : page.page_type === 'standard'
+              ? '0.9'
+              : '0.8';
+        addUrl(page.route_path || page.default_route || '/', priority, 'weekly', page.updated_at);
+      }
+
+      for (const seo of seoPages) {
+        const slugPath = seo.route_path || (seo.seo?.url_slug ? `/${seo.seo.url_slug}` : `/${seo.page_key}`);
+        addUrl(slugPath, '0.85', 'weekly', seo.published_at || seo.updated_at);
+      }
+
+      const itemsXml = Array.from(urlMap.values())
+        .map(
+          (u) =>
+            `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`,
+        )
+        .join('\n');
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${itemsXml}\n</urlset>\n`;
+
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.status(200).send(xml);
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
 };
 

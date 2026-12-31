@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import apiRoutes from './routes/api.js';
+import { publicController } from './controllers/publicController.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -86,6 +87,15 @@ app.get('/health', (req, res) => {
 app.post('/process-contact.php', (req, res, next) => {
   req.url = '/contact';
   apiRoutes(req, res, next);
+});
+
+// XML Sitemap & Robots.txt
+app.get('/sitemap.xml', publicController.getSitemapXml);
+app.get('/robots.txt', (req, res) => {
+  const rawSiteUrl = process.env.SITE_URL || process.env.FRONTEND_URL || 'https://cyberkovai.com';
+  const siteUrl = rawSiteUrl.split(/[\s,]+/)[0].replace(/\/+$/, '') || 'https://cyberkovai.com';
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  return res.status(200).send(`User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 });
 
 // Master API

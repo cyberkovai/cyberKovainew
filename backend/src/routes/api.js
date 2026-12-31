@@ -80,6 +80,7 @@ router.post('/contact', rateLimiter({ maxAttempts: 10, windowMs: 15 * 60 * 1000 
 router.get('/seo', publicController.getSeoPages);
 router.get('/seo/:pageKey', publicController.getSeoPage);
 router.get('/page-seo', publicController.getBuiltinPagesSeo);
+router.get('/sitemap.xml', publicController.getSitemapXml);
 
 // ==========================================
 // AUTHENTICATION ROUTES
